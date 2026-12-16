@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Validated (2026-12-16)
+**Status**: Validated (2026-12-16) — amended 2026-12-16 after analysis (vocabulaire, FR-002, FR-009, FR-012, FR-019a, US1-AC4, US1-AC6)
 
 **Input**: User description: "Application web locale qui pilote des agents construits avec le Claude
 Agent SDK : un tableau de bord listant les agents lancés avec leur statut (en cours, en attente
@@ -33,15 +33,29 @@ après un redémarrage du serveur."
   limite configurable (1 par défaut) ; au-delà, les agents attendent au statut « en file
   d'attente » (US2-AC7, US2-AC8, FR-013, FR-014, FR-033 à FR-035).
 
+### Amendement 2026-12-16 (analyse de cohérence)
+
+- Constat : la spec employait « tour » à la fois pour l'échange message → réponse et pour les
+  allers-retours avec le modèle ; la limite « nombre maximal de tours » était donc ambiguë.
+- Décision : un **tour** reste l'échange entre un message de l'utilisateur et la fin de la
+  réponse de l'agent ; une **étape** est un aller-retour avec le modèle. La limite devient un
+  « nombre maximal d'étapes par tour » (vocabulaire, FR-002, FR-012, US1-AC6, US6-AC1, cas
+  limite) : elle s'applique à chaque tour séparément, jamais à toute la conversation.
+- FR-009 et US1-AC4 alignés : la vue affiche la durée du tour en cours **et** le temps écoulé
+  depuis la dernière activité de l'agent.
+- FR-019a précisé : liste des outils de fichiers et des champs de chemin examinés.
+
 ## User Scenarios & Testing *(mandatory)*
 
 Vocabulaire :
 
 - **Définition d'agent** : modèle de lancement enregistré (nom, prompt système, outils, dossier de
-  travail, modèle, nombre maximal de tours).
+  travail, modèle, nombre maximal d'étapes par tour).
 - **Agent** : une exécution lancée à partir d'une définition, avec sa conversation et son statut.
 - **Tour** : le travail de l'agent entre un message de l'utilisateur et la fin de sa réponse
-  (il peut comporter plusieurs appels au modèle et plusieurs appels d'outils).
+  (il peut comporter plusieurs étapes et plusieurs appels d'outils).
+- **Étape** : un aller-retour avec le modèle à l'intérieur d'un tour (une réponse du modèle,
+  éventuellement suivie des appels d'outils qu'elle demande).
 - **Outil automatique** : outil que l'agent peut utiliser sans confirmation.
   **Outil soumis à validation** : outil disponible pour l'agent, mais dont chaque utilisation
   doit être validée par l'utilisateur.
@@ -74,16 +88,17 @@ que chaque message et chaque appel d'outil apparaît dans la vue de l'agent dès
 - **US1-AC4** — **Given** un agent en cours depuis plusieurs minutes sans nouveau message
   (modèle lent),
   **When** l'utilisateur consulte sa vue,
-  **Then** un indicateur montre que l'agent travaille et depuis combien de temps, et aucun
-  message d'erreur ni délai d'expiration n'interrompt l'agent.
+  **Then** un indicateur montre que l'agent travaille, avec la durée du tour en cours et le
+  temps écoulé depuis sa dernière activité, et aucun message d'erreur ni délai d'expiration
+  n'interrompt l'agent.
 - **US1-AC5** — **Given** un agent en cours,
   **When** l'utilisateur recharge la page ou ferme puis rouvre l'application,
   **Then** l'agent a continué de travailler et sa vue affiche l'intégralité de la conversation,
   y compris ce qui a été produit pendant l'absence de l'interface.
 - **US1-AC6** — **Given** un agent qui termine son tour,
   **When** la réponse finale est produite,
-  **Then** la vue affiche la fin du tour avec le nombre de tours effectués, la durée et, pour un
-  agent sur Claude, le coût.
+  **Then** la vue affiche la fin du tour avec le nombre d'étapes effectuées, la durée du tour
+  et, pour un agent sur Claude, le coût du tour.
 
 ---
 
@@ -255,7 +270,7 @@ ponctuel, vérifier que la définition enregistrée est inchangée, puis la supp
 - **US6-AC1** — **Given** l'écran des définitions,
   **When** l'utilisateur crée une définition avec un nom, un prompt système, des outils
   (chacun automatique ou soumis à validation), un dossier de travail, un modèle et
-  éventuellement un nombre maximal de tours,
+  éventuellement un nombre maximal d'étapes par tour,
   **Then** la définition est enregistrée et proposée au lancement.
 - **US6-AC2** — **Given** une définition dont le nom est vide, le dossier de travail inexistant
   ou le modèle absent,
@@ -346,9 +361,10 @@ serveur, puis vérifier le tableau de bord et les conversations.
 
 - Le dossier de travail d'une définition a été supprimé entre l'enregistrement et le
   lancement : le lancement est refusé avec un message explicite, aucun agent n'est créé.
-- L'agent atteint le nombre maximal de tours de sa définition : le tour s'arrête, la vue
-  l'indique clairement, et l'agent passe « en attente d'une réponse » (l'utilisateur peut le
-  relancer d'un message ou le terminer).
+- L'agent atteint, au cours d'un tour, le nombre maximal d'étapes de sa définition : le tour
+  s'arrête, la vue l'indique clairement, et l'agent passe « en attente d'une réponse »
+  (l'utilisateur peut le relancer d'un message, qui ouvre un nouveau tour avec un compteur
+  remis à zéro, ou le terminer).
 - Le modèle choisi n'existe plus dans Ollama (supprimé depuis l'enregistrement de la
   définition) : l'agent passe en « erreur » avec un message qui nomme le modèle manquant.
 - Claude renvoie une erreur (clé invalide, quota, indisponibilité) : l'agent passe en
@@ -381,8 +397,8 @@ serveur, puis vérifier le tableau de bord et les conversations.
   d'agents enregistrées de façon durable.
 - **FR-002**: Une définition MUST comporter : un nom unique, un prompt système, une liste
   d'outils disponibles (chacun marqué automatique ou soumis à validation), un dossier de
-  travail existant, un modèle et, optionnellement, un nombre maximal de tours (une valeur par
-  défaut s'applique sinon).
+  travail existant, un modèle et, optionnellement, un nombre maximal d'étapes par tour (une
+  valeur par défaut s'applique sinon). La limite s'applique à chaque tour séparément.
 - **FR-003**: Le système MUST refuser l'enregistrement d'une définition invalide en indiquant
   chaque champ en cause.
 - **FR-004**: Au lancement, l'utilisateur MUST pouvoir ajuster chaque champ d'une définition pour
@@ -400,15 +416,16 @@ serveur, puis vérifier le tableau de bord et les conversations.
 - **FR-008**: La vue d'un agent MUST afficher, au fur et à mesure de leur production, les
   messages de l'utilisateur, les messages de l'agent, les appels d'outils (nom et paramètres),
   leurs résultats, les demandes de permission et les décisions prises.
-- **FR-009**: Pendant qu'un agent travaille, sa vue MUST indiquer qu'il est actif et depuis quand
-  il n'a rien produit, sans jamais conclure à une erreur du seul fait de la durée.
+- **FR-009**: Pendant qu'un agent travaille, sa vue MUST indiquer qu'il est actif, la durée du
+  tour en cours et le temps écoulé depuis sa dernière activité (dernier élément de
+  conversation), sans jamais conclure à une erreur du seul fait de la durée.
 - **FR-010**: Le système MUST NOT interrompre un agent, ni une demande de permission, sur un délai
   d'expiration.
 - **FR-011**: L'état des agents MUST être indépendant de l'interface : fermer, recharger ou ouvrir
   plusieurs fois l'interface n'affecte pas les agents, et toute interface qui se connecte reçoit
   l'état complet puis les mises à jour.
-- **FR-012**: À la fin de chaque tour, la vue MUST afficher le nombre de tours, la durée du tour
-  et, pour Claude, le coût.
+- **FR-012**: À la fin de chaque tour, la vue MUST afficher le nombre d'étapes du tour, sa durée
+  et, pour Claude, son coût ; elle indique aussi si le tour s'est arrêté sur la limite d'étapes.
 
 **Statuts et tableau de bord**
 
@@ -442,7 +459,10 @@ serveur, puis vérifier le tableau de bord et les conversations.
 - **FR-019a**: Un appel d'outil de fichiers visant un chemin situé hors du dossier de travail de
   l'agent (après résolution des chemins relatifs et des liens) MUST être refusé automatiquement,
   sans demande, que l'outil soit automatique ou soumis à validation ; le refus et sa raison sont
-  transmis à l'agent et affichés dans la conversation.
+  transmis à l'agent et affichés dans la conversation. Outils de fichiers : lecture, écriture,
+  modification, recherche de fichiers par motif, recherche dans le contenu, édition de
+  carnets ; chemins examinés : le fichier visé, le dossier de recherche et la partie fixe du
+  motif de recherche. Un outil sans chemin explicite travaille dans le dossier de travail.
 - **FR-019b**: L'outil d'exécution de commandes MUST NOT pouvoir être marqué automatique dans une
   définition : il est toujours soumis à validation, car le système ne peut pas garantir qu'une
   commande reste dans le dossier de travail.
@@ -504,10 +524,10 @@ serveur, puis vérifier le tableau de bord et les conversations.
 
 - **Définition d'agent** : nom (unique), prompt système, outils disponibles avec leur mode
   (automatique / soumis à validation), dossier de travail, modèle (fournisseur + nom), nombre
-  maximal de tours. Persistée.
+  maximal d'étapes par tour. Persistée.
 - **Agent** : exécution issue d'une définition ; nom de la définition d'origine, valeurs
   effectives de lancement (copie figée), tâche initiale, statut, horodatages (lancement, fin),
-  cumul des tours et, pour Claude, du coût. Persisté.
+  nombre de tours, cumul des étapes et, pour Claude, du coût. Persisté.
 - **Élément de conversation** : entrée ordonnée de la conversation d'un agent : message de
   l'utilisateur, message de l'agent, appel d'outil, résultat d'outil, demande de permission,
   décision de permission, fin de tour, erreur. Horodaté. Persisté.
@@ -546,7 +566,8 @@ serveur, puis vérifier le tableau de bord et les conversations.
 - Les outils proposés dans une définition sont les outils intégrés du Claude Agent SDK (lecture,
   écriture, recherche de fichiers, exécution de commandes, etc.) ; les outils personnalisés et les
   serveurs MCP sont hors périmètre.
-- Le nombre maximal de tours par défaut est 20, comme l'agent de référence `resumeur`.
+- Le nombre maximal d'étapes par tour est de 20 par défaut, comme le `maxTurns` de l'agent de
+  référence `resumeur`.
 - La clé d'API Anthropic et l'adresse d'Ollama sont fournies par la configuration du serveur
   (variables d'environnement) ; la liste des modèles Claude proposés est configurable.
 - La limite d'agents locaux simultanés se règle dans la configuration du serveur, pas depuis

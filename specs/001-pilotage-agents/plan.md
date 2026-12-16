@@ -10,8 +10,10 @@ Application web locale qui lance des agents du Claude Agent SDK à partir de dé
 enregistrées, affiche leur travail en temps réel, fait valider par l'utilisateur les appels
 d'outils soumis à validation, permet de leur répondre, de les arrêter, et conserve leur
 historique. Un serveur Fastify (Node 24, TypeScript) héberge le SDK : chaque agent est un
-`query()` de longue durée en entrée en flux ; une fonction de décision unique, branchée en hook
-`PreToolUse`, applique la politique d'outils (refus hors du dossier de travail) ; un
+`query()` de longue durée en entrée en flux, avec une limite d'étapes par tour appliquée par le
+serveur ; une fonction de décision unique applique la politique d'outils (refus hors du dossier
+de travail) : un hook `PreToolUse` tranche immédiatement et bloque en cas d'échec, `canUseTool`
+attend sans délai la décision de l'utilisateur ; un
 ordonnanceur limite les agents locaux simultanés. Le serveur publie ses événements sur un
 WebSocket et persiste tout dans SQLite (`node:sqlite`). Le front Angular 22 + Material affiche
 tableau de bord, vue chat, définitions et lancement. Détails : [research.md](research.md).
@@ -51,8 +53,8 @@ processus SDK par agent actif) ; aucun secret versionné ni renvoyé au front.
 |---|---|---|
 | I. Spec d'abord | Spec 001 validée le 2026-12-16 ; le plan n'ajoute aucun comportement. | ✅ |
 | II. Critères testés, sans modèle réel | Port `MoteurAgent` + `MoteurSimule` (R8) ; chaque `USx-ACy` aura un test nommé ; vérifications Ollama/Claude dans [quickstart.md](quickstart.md). | ✅ |
-| III. Local et sûr | Écoute `127.0.0.1` (R1) ; `decider` unique, aucun `allowedTools`, refus hors dossier, Bash jamais automatique (R3) ; `settingSources: []` (R2). | ✅ |
-| IV. Indépendance du modèle, agents lents | Interface `Fournisseur` Ollama/Claude (R4) ; aucun délai d'expiration ; file d'attente visible (R7). | ✅ |
+| III. Local et sûr | Écoute `127.0.0.1` (R1) ; `decider` unique, aucun `allowedTools`, refus hors dossier, Bash jamais automatique ; hook `PreToolUse` avec `onFailure: 'block'` (une panne du hook bloque l'outil), attente de l'utilisateur dans `canUseTool` seulement (R3) ; `settingSources: []` (R2). | ✅ (corrigé après analyse : C1) |
+| IV. Indépendance du modèle, agents lents | Interface `Fournisseur` Ollama/Claude (R4) ; aucun délai d'expiration (`canUseTool` sans échéance, limite d'étapes appliquée par le serveur et non par `maxTurns`, R2) ; file d'attente visible (R7). | ✅ |
 | V. Serveur source de vérité | État et historique côté serveur ; front = services `ApiService`/`EvenementsService` + store alimenté par eux ; contrat dans `shared/` (R5, R9, R10). | ✅ |
 | VI. Aucun secret versionné | Clé lue dans l'environnement / `.env` ignoré ; transmise aux seuls agents Claude ; jamais renvoyée ni journalisée (R4). | ✅ |
 | VII. Simplicité | Pas d'ORM, pas de bus de messages, pas de framework d'état front ; deux abstractions justifiées ci-dessous. | ✅ (voir Complexity Tracking) |
@@ -103,7 +105,8 @@ backend/
 │   │   └── diffuseur.ts         # publication des événements aux clients WS
 │   ├── moteur/
 │   │   ├── moteur-agent.ts      # port : démarrer, pousser, interrompre, fermer, événements
-│   │   ├── moteur-sdk.ts        # implémentation Claude Agent SDK
+│   │   ├── moteur-sdk.ts        # implémentation Claude Agent SDK, compteur d'étapes par tour
+│   │   ├── hooks.ts             # hook PreToolUse (decider → allow/deny/ask, onFailure: 'block')
 │   │   └── traduction-sdk.ts    # messages SDK → événements normalisés
 │   ├── fournisseurs/            # ollama.ts, claude.ts, fournisseur.ts
 │   └── stockage/
@@ -133,5 +136,6 @@ dans `backend/tests/`, ceux du front à côté des composants (`*.spec.ts`).
 | Violation | Why Needed | Simpler Alternative Rejected Because |
 |-----------|------------|-------------------------------------|
 | Port `MoteurAgent` avec deux implémentations | Constitution II : tester tous les critères sans modèle réel. | Appeler le SDK directement depuis le service rendrait chaque test dépendant d'Ollama (minutes par test). |
-| Hook `PreToolUse` **et** `canUseTool` | Le mode par défaut du SDK ne consulte pas toujours `canUseTool` (lectures dans le dossier) ; le hook voit chaque appel. | `canUseTool` seul ne garantit ni US3-AC1 pour un outil soumis à validation dans le dossier, ni FR-019a pour un outil automatique. À confirmer par la tâche d'exploration (R3). |
+| Hook `PreToolUse` **et** `canUseTool` | Le mode par défaut du SDK ne consulte pas toujours `canUseTool` (lectures dans le dossier) : le hook voit chaque appel et tranche ou renvoie `ask` ; `canUseTool` porte l'attente de l'utilisateur, qui n'a pas d'échéance. | `canUseTool` seul ne garantit ni US3-AC1 pour un outil soumis à validation dans le dossier, ni FR-019a pour un outil automatique ; le hook seul ne peut pas attendre (délai, et outil exécuté en cas d'échec). À confirmer par T038 (R3). |
+| Compteur d'étapes côté serveur | Limite par tour (FR-002) sans arrêter la conversation. | L'option `maxTurns` du SDK arrête toute la requête et compte sur la conversation (R2). |
 | Interface `Fournisseur` | Constitution IV : Ollama et Claude interchangeables par configuration. | Des `if` dispersés dans le service mélangeraient configuration, liste des modèles et environnement de l'agent. |

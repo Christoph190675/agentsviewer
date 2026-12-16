@@ -14,7 +14,7 @@ Dates : ISO 8601 UTC en texte.
 | `outils` | `OutilDefinition[]` (JSON) | au moins un ; noms uniques ; pris dans la liste des outils intégrés proposés |
 | `dossierTravail` | texte | chemin absolu d'un dossier **existant** au moment de l'enregistrement (US6-AC2) |
 | `modele` | `ChoixModele` (JSON) | obligatoire |
-| `maxTours` | entier \| null | 1 à 200 ; `null` → 20 au lancement |
+| `maxEtapesParTour` | entier \| null | 1 à 200 ; `null` → 20 au lancement ; s'applique à chaque tour séparément |
 | `creeLe`, `modifieLe` | date | |
 
 `OutilDefinition = { nom: string; mode: 'automatique' | 'validation' }`. `Bash` n'accepte que
@@ -33,14 +33,17 @@ Suppression : physique (US6-AC5) ; les agents gardent leur copie (`nomDefinition
 | `id` | uuid | clé |
 | `definitionId` | uuid \| null | définition d'origine, à titre indicatif |
 | `nomDefinition` | texte | copie du nom au lancement (US2-AC1) |
-| `parametres` | `ParametresLancement` (JSON) | copie **figée** des valeurs effectives : prompt système, outils, dossier, modèle, maxTours (FR-006) |
+| `parametres` | `ParametresLancement` (JSON) | copie **figée** des valeurs effectives : prompt système, outils, dossier, modèle, maxEtapesParTour (FR-006) |
 | `tache` | texte | premier message, non vide |
 | `statut` | `StatutAgent` | voir transitions |
 | `rangFile` | entier \| null | rang dans la file si `en_file` (non persisté : recalculé) |
 | `outilsAutorisesPourLaSuite` | texte[] (JSON) | ajoutés par « Toujours autoriser » (US3-AC7) |
 | `lanceLe` | date | début de la durée |
 | `finiLe` | date \| null | posée à l'entrée dans un statut définitif (durée figée, FR-017) |
-| `nbTours` | entier | cumul des `num_turns` |
+| `nbTours` | entier | nombre de tours terminés (conversation) |
+| `nbEtapes` | entier | cumul des étapes de tous les tours |
+| `debutTourLe` | date \| null | début du tour en cours (durée du tour, FR-009) |
+| `derniereActiviteLe` | date \| null | horodatage du dernier élément (FR-009, US1-AC4) |
 | `coutUsd` | réel \| null | cumul pour Claude, `null` pour Ollama |
 | `messageErreur` | texte \| null | lisible, sans secret (FR-018) |
 
@@ -84,7 +87,7 @@ en_file ───────────────► en_cours ◄───�
 | `demande_permission` | `{ demandeId, toolUseId, outil, parametres }` |
 | `decision_permission` | `{ demandeId, decision: 'autorisee_une_fois' \| 'autorisee_pour_la_suite' \| 'refusee', motif?, origine: 'utilisateur' \| 'arret' }` |
 | `refus_automatique` | `{ toolUseId, outil, raison: 'outil_non_disponible' \| 'hors_dossier', chemin? }` (US3-AC4, US3-AC8) |
-| `fin_tour` | `{ nbTours, dureeMs, coutUsd?, limiteAtteinte }` (US1-AC6) |
+| `fin_tour` | `{ nbEtapes, dureeMs, coutUsd?, limiteAtteinte }` — valeurs **du tour** (US1-AC6, FR-012) |
 | `erreur` | `{ message }` |
 | `arret` | `{ outilEnCours?: string }` (cas « outil partiellement exécuté ») |
 
@@ -109,5 +112,5 @@ Insérés au fil de l'eau (FR-029). Supprimés avec leur agent (US8-AC3).
 ## Ordonnanceur (mémoire)
 
 `{ max: number; occupants: Set<agentId>; file: agentId[] }` — seuls les agents `ollama` sont
-concernés. Prise d'une place au début d'un tour, libération à `fin_tour`, `arrete`, `erreur`,
-`termine`. Au redémarrage, la file est vide (les agents en file deviennent `interrompu`).
+concernés. Prise d'une place au début d'un tour, libération à `fin_tour`, `arrete`, `erreur`
+(FR-035). Au redémarrage, la file est vide (les agents en file deviennent `interrompu`).

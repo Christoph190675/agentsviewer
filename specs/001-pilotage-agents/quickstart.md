@@ -65,11 +65,18 @@ ne pas modifier `resumeur`).
 9. **Claude** (US7-AC2/AC3) — sans clé : modèles Claude grisés avec la raison ; avec une clé
    dans `.env` puis redémarrage : lancer la même définition sur `claude-haiku-5-5`, vérifier le
    coût en fin de tour.
-10. **Accès local** (FR-032) — depuis un autre appareil du réseau, `http://<ip-du-pc>:3000`
+10. **Limite d'étapes** (FR-002, cas limite) — définition avec 3 étapes maximum : le tour
+    s'arrête avec « limite atteinte », l'agent attend une réponse, un message relance un tour
+    complet.
+11. **Mesures** (SC-002, SC-005) — chronométrer l'écart entre la ligne du journal serveur d'un
+    élément et son affichage (< 1 s) ; laisser un agent local mener un tour d'au moins 10 min et
+    vérifier qu'il va au bout sans erreur.
+12. **Accès local** (FR-032) — depuis un autre appareil du réseau, `http://<ip-du-pc>:3000`
     doit être injoignable.
 
 ## Vérification de la politique d'outils (à faire avant d'implémenter US3)
 
-Tâche d'exploration décrite dans [research.md](research.md#r3-politique-doutils--une-seule-fonction-de-décision) :
-confirmer avec Ollama que le hook `PreToolUse` reçoit chaque appel (Read dans le dossier,
-Write, Bash) et que son refus est respecté. Consigner le résultat dans `research.md`.
+Tâche d'exploration T038 décrite dans [research.md](research.md) (section R3) : confirmer avec
+Ollama que le hook `PreToolUse` reçoit chaque appel (Read dans le dossier, Write, Bash), que son
+refus est respecté, que sa réponse `ask` déclenche `canUseTool`, et qu'un hook en échec bloque
+l'outil (`onFailure: 'block'`). Consigner le résultat dans `research.md`.

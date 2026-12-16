@@ -21,49 +21,73 @@ Décisions techniques de la phase 0. Chaque section : **Décision**, **Justifica
   - Premier message = la tâche ; chaque réponse de l'utilisateur est poussée dans la file et
     démarre un nouveau tour (US4-AC2) ; le contexte de conversation est conservé par le SDK.
   - Un message `result` marque la fin d'un tour → statut « en attente d'une réponse » ;
-    `num_turns`, `duration_ms` et `total_cost_usd` alimentent l'élément « fin de tour »
-    (US1-AC6, FR-012). `subtype: 'error_max_turns'` → fin de tour signalée comme limite atteinte
-    (cas limite de la spec), `error_during_execution` → statut « erreur ».
+    `num_turns` (nombre d'**étapes** au sens de la spec), `duration_ms` et `total_cost_usd`
+    alimentent l'élément « fin de tour » (US1-AC6, FR-012). Comme ces valeurs peuvent être
+    cumulées sur la session, le serveur calcule les valeurs **du tour** par différence avec la
+    fin de tour précédente. `error_during_execution` → statut « erreur ».
+  - **Limite d'étapes par tour (FR-002, cas limite)** : l'option `maxTurns` du SDK n'est **pas**
+    utilisée, car elle arrête toute la requête (« before the query stops ») et compte
+    probablement sur toute la conversation ; une requête arrêtée ne peut plus recevoir de
+    message. Le serveur compte lui-même les étapes du tour (un message `assistant` = une étape) ;
+    à la limite, il appelle `query.interrupt()`, qui arrête le tour en gardant la requête
+    ouverte, enregistre une `fin_tour` avec `limiteAtteinte: true` et passe l'agent « en attente
+    d'une réponse ». Le compteur repart à zéro au tour suivant.
   - **Terminer** (US4-AC3) : fermer la file d'entrée puis laisser le flux se clore.
     **Arrêter** (US5) : `query.interrupt()` puis `query.close()` ; l'`AbortController` passé
     en option couvre le cas où le processus ne répond plus.
   - Options fixes pour tous les agents : `settingSources: []` (FR-007), `systemPrompt` de la
     définition (chaîne, pas le prompt de Claude Code), `cwd` = dossier de travail,
-    `tools` = outils de la définition (seuls outils visibles par le modèle), `maxTurns`,
-    `model`, `env` construit par le fournisseur (R4), `persistSession: false` (l'historique
-    est celui du pilote, R6).
+    `tools` = outils de la définition (seuls outils visibles par le modèle), `model`, `env`
+    construit par le fournisseur (R4), `persistSession: false` (l'historique est celui du
+    pilote, R6).
+- **À vérifier pendant l'exploration T031** : qu'après `interrupt()` la requête accepte bien un
+  nouveau message (sinon : repli sur `persistSession: true` + nouveau `query()` avec
+  `resume: sessionId` pour le tour suivant, à consigner ici) ; si `num_turns` et le coût sont
+  cumulés ou par tour ; combien de temps le SDK réessaie avant de signaler une erreur quand
+  Ollama tombe pendant un tour (US7-AC4 — attente acceptée, le pilote ne coupe rien).
 - **Justification** : c'est le mode prévu par le SDK pour une conversation multi-tours ; il
   garde un seul processus et le contexte entre les tours, et donne accès à `interrupt()`.
 - **Alternatives** : un `query()` par tour avec `resume: sessionId` (relance un processus à
-  chaque tour, dépend des transcriptions du SDK sur disque) ; écarté.
+  chaque tour, dépend des transcriptions du SDK sur disque) ; gardé comme repli seulement.
+  `maxTurns` du SDK : écarté (voir ci-dessus).
 
-## R3. Politique d'outils : une seule fonction de décision
+## R3. Politique d'outils : une seule fonction de décision, deux points de branchement
 
 - **Décision** : toute décision sur un appel d'outil passe par une fonction pure
   `decider(appel, politique) → autoriser | refuser(motif) | demander`, testée unitairement.
   Règles, dans l'ordre :
   1. outil absent de la définition → refuser (US3-AC4) ;
-  2. outil de fichiers dont un chemin, résolu (`path.resolve` depuis `cwd` puis `realpath`
-     du plus long ancêtre existant, pour couvrir `..` et les liens), sort du dossier de travail
-     → refuser avec la raison (FR-019a, US3-AC8) ; champs examinés : `file_path`, `path`,
-     `notebook_path`, et le préfixe fixe de `pattern` pour Glob/Grep ;
+  2. outil de fichiers (`Read`, `Write`, `Edit`, `Glob`, `Grep`, `NotebookEdit`) dont un chemin,
+     résolu (`path.resolve` depuis `cwd` puis `realpath` du plus long ancêtre existant, pour
+     couvrir `..` et les liens), sort du dossier de travail → refuser avec la raison (FR-019a,
+     US3-AC8) ; champs examinés : `file_path`, `path`, `notebook_path`, et la partie fixe de
+     `pattern` pour Glob/Grep ; sans chemin, l'outil travaille dans `cwd` ;
   3. outil automatique, ou autorisé « pour la suite » sur cet agent → autoriser ;
   4. sinon → demander à l'utilisateur (US3-AC1).
-  Branchement dans le SDK : un **hook `PreToolUse`** (appelé pour chaque appel d'outil) applique
-  `decider` ; « demander » attend la décision de l'interface sans délai (FR-010) et renvoie
-  `permissionDecision: 'allow' | 'deny'`. `canUseTool` est aussi fourni et applique la même
-  fonction, par sécurité, pour tout appel qui n'aurait pas été tranché par le hook.
-  `permissionMode: 'default'` et **aucun** `allowedTools` : rien n'est autorisé hors de `decider`.
+- **Branchement** :
+  - **Hook `PreToolUse`** (voit chaque appel) : applique `decider` et répond **immédiatement** :
+    `deny` (règles 1-2), `allow` (règle 3) ou `ask` (règle 4). Il n'attend **jamais**
+    l'utilisateur. Il est déclaré avec **`onFailure: 'block'`** : par défaut, un hook qui
+    échoue ou dépasse son `timeout` laisse l'action se faire (`'continue'`), ce qui violerait
+    la constitution (III) ; avec `'block'`, une panne du hook bloque l'outil.
+  - **`canUseTool`** (appelé quand le hook répond `ask`) : réapplique `decider` (défense en
+    profondeur), crée la demande de permission et **attend la décision sans délai** — le SDK
+    précise que les demandes de permission n'ont pas d'échéance (FR-010, US3-AC5). Le `signal`
+    d'annulation reçu sert à abandonner l'attente quand l'agent est arrêté (FR-022).
+  - `permissionMode: 'default'` et **aucun** `allowedTools` : rien n'est autorisé hors de
+    `decider`.
 - **Justification** : le mode par défaut du SDK autorise de lui-même certaines lectures dans le
-  dossier courant sans appeler `canUseTool` ; or un outil « soumis à validation » doit être
-  demandé même dans le dossier. Le hook voit tous les appels. Garder la règle dans une fonction
-  pure la rend testable sans modèle (constitution II).
-- **Point à vérifier en premier (tâche d'exploration)** : par un test manuel avec Ollama,
-  confirmer que le hook `PreToolUse` reçoit bien chaque appel (Read dans le dossier, Write,
-  Bash) et que son `deny` est respecté ; sinon, se rabattre sur `canUseTool` seul avec
-  `permissionMode: 'default'` et documenter l'écart.
+  dossier courant sans appeler `canUseTool` ; le hook voit tous les appels et force `ask` pour un
+  outil soumis à validation. Attendre l'utilisateur dans le hook est exclu : son délai le
+  couperait, et en échec il laisserait passer l'outil. Garder la règle dans une fonction pure la
+  rend testable sans modèle (constitution II).
+- **Point à vérifier en premier (tâche d'exploration T038)** : avec Ollama, confirmer que le hook
+  reçoit chaque appel (Read dans le dossier, Write, Bash), que `deny` est respecté, que `ask`
+  déclenche bien `canUseTool` même pour une lecture dans le dossier, et qu'un hook qui lève une
+  exception bloque l'outil avec `onFailure: 'block'`. Consigner le résultat ici.
 - **Bash** : jamais automatique (FR-019b), validé par le schéma de la définition.
-- **Alternatives** : `allowedTools` + `canUseTool` (ne garantit ni la demande pour un outil
+- **Alternatives** : attendre la décision dans le hook (coupé par son délai, et outil exécuté en
+  cas d'échec) ; `allowedTools` + `canUseTool` seul (ne garantit ni la demande pour un outil
   soumis à validation dans le dossier, ni le refus hors du dossier pour un outil automatique) ;
   `permissionMode: 'dontAsk'` (refuse au lieu de demander).
 

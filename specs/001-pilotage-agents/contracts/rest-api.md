@@ -37,7 +37,7 @@ Aucune réponse ne contient de secret ni de pile d'appels.
 | PUT | `/definitions/:id` | `DefinitionSaisie` | 200 `Definition` (US6-AC3) |
 | DELETE | `/definitions/:id` | — | 204 (US6-AC5) |
 
-`DefinitionSaisie = { nom, promptSysteme, outils: OutilDefinition[], dossierTravail, modele: ChoixModele, maxTours: number | null }`.
+`DefinitionSaisie = { nom, promptSysteme, outils: OutilDefinition[], dossierTravail, modele: ChoixModele, maxEtapesParTour: number | null }`.
 
 ## Agents
 

@@ -32,4 +32,6 @@ Development avec Spec Kit.
   `frontend/src/app/services/`.
 - Tests : Vitest ; `MoteurSimule` remplace le SDK (port `MoteurAgent`).
 - Politique d'outils : une seule fonction `decider` (refus hors dossier de travail, Bash jamais
-  automatique), branchée en hook `PreToolUse`. Voir `specs/001-pilotage-agents/research.md`.
+  automatique). Le hook `PreToolUse` tranche sans attendre (`allow`/`deny`/`ask`) avec
+  `onFailure: 'block'` ; seul `canUseTool` attend l'utilisateur. Pas de `maxTurns` du SDK : la
+  limite d'étapes par tour est appliquée par le serveur. Voir `specs/001-pilotage-agents/research.md`.

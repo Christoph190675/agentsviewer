@@ -75,20 +75,20 @@ Workspace npm : `shared/src/`, `backend/src/`, `backend/tests/`, `frontend/src/a
 
 ### Tests for User Story 1 ⚠️
 
-- [ ] T021 [P] [US1] Tests d'intégration `backend/tests/integration/us1-lancement.test.ts` : `US1-AC1` (POST `/api/agents` → `en_cours`, tâche = élément `seq` 1), `US1-AC2`, `US1-AC3` (appel puis résultat, `tronque` au-delà de 200 000 caractères), `US1-AC4` (aucune erreur ni délai après une longue attente simulée), `US1-AC5` (un client WS connecté après coup reçoit l'`instantane` et `GET /api/agents/:id` rend toute la conversation), `US1-AC6` (élément `fin_tour` avec `nbTours`, `dureeMs`, `coutUsd`)
-- [ ] T022 [P] [US1] Test unitaire `backend/tests/unit/traduction-sdk.test.ts` de la traduction des messages SDK (fixtures `backend/tests/fixtures/sdk/*.json` : `assistant` text/tool_use, `user` tool_result, `result` success / `error_max_turns` / `error_during_execution`) vers les événements normalisés
-- [ ] T023 [P] [US1] Tests de composants `frontend/src/app/vue-agent/vue-agent.spec.ts` et `frontend/src/app/lancement/lancement.spec.ts` : `US1-AC1` (navigation vers la vue après lancement), `US1-AC2`, `US1-AC3` (résultat long replié/dépliable), `US1-AC4` (indicateur « travaille depuis … »), `US1-AC6`
+- [ ] T021 [P] [US1] Tests d'intégration `backend/tests/integration/us1-lancement.test.ts` : `US1-AC1` (POST `/api/agents` → `en_cours`, tâche = élément `seq` 1), `US1-AC2`, `US1-AC3` (appel puis résultat, `tronque` au-delà de 200 000 caractères), `US1-AC4` (aucune erreur ni délai après une longue attente simulée ; `debutTourLe` et `derniereActiviteLe` exposés), `US1-AC5` (un client WS connecté après coup reçoit l'`instantane` et `GET /api/agents/:id` rend toute la conversation), `US1-AC6` (élément `fin_tour` avec `nbEtapes`, `dureeMs`, `coutUsd` **du tour**, y compris au deuxième tour), cas limite « limite d'étapes » (à `maxEtapesParTour` étapes : `interrompre` appelé, `fin_tour` avec `limiteAtteinte: true`, statut `attente_reponse`, compteur remis à zéro au tour suivant)
+- [ ] T022 [P] [US1] Test unitaire `backend/tests/unit/traduction-sdk.test.ts` de la traduction des messages SDK (fixtures `backend/tests/fixtures/sdk/*.json` : `assistant` text/tool_use, `user` tool_result, `result` success / `error_during_execution`, résultat après `interrupt()`) vers les événements normalisés, et calcul des valeurs du tour par différence avec la fin de tour précédente
+- [ ] T023 [P] [US1] Tests de composants `frontend/src/app/vue-agent/vue-agent.spec.ts` et `frontend/src/app/lancement/lancement.spec.ts` : `US1-AC1` (navigation vers la vue après lancement), `US1-AC2`, `US1-AC3` (résultat long replié/dépliable), `US1-AC4` (durée du tour en cours et « dernière activité il y a … »), `US1-AC6`
 
 ### Implementation for User Story 1
 
-- [ ] T024 [US1] Implémenter `backend/src/moteur/traduction-sdk.ts` (messages SDK → événements normalisés, `num_turns`, `duration_ms`, `total_cost_usd`, `limiteAtteinte` pour `error_max_turns`)
-- [ ] T025 [US1] Implémenter `backend/src/moteur/moteur-sdk.ts` : un `query()` de longue durée avec `prompt` itérable asynchrone (file de messages), options `settingSources: []`, `systemPrompt`, `cwd`, `tools`, `maxTurns` (défaut 20), `model`, `env`, `persistSession: false`, `permissionMode: 'default'`, sans `allowedTools` ; `interrompre()` = `interrupt()` puis `close()` (research R2)
+- [ ] T024 [US1] Implémenter `backend/src/moteur/traduction-sdk.ts` (messages SDK → événements normalisés ; une étape par message `assistant` ; `num_turns`, `duration_ms`, `total_cost_usd` ramenés au tour par différence avec la fin de tour précédente — research R2)
+- [ ] T025 [US1] Implémenter `backend/src/moteur/moteur-sdk.ts` : un `query()` de longue durée avec `prompt` itérable asynchrone (file de messages), options `settingSources: []`, `systemPrompt`, `cwd`, `tools`, `model`, `env`, `persistSession: false`, `permissionMode: 'default'`, **sans `maxTurns`** ni `allowedTools` ; compteur d'étapes par tour qui appelle `interrupt()` à `maxEtapesParTour` (défaut 20) en gardant la requête ouverte ; `arreter()` = `interrupt()` puis `close()` (research R2)
 - [ ] T026 [US1] Implémenter le fournisseur Ollama minimal `backend/src/fournisseurs/fournisseur.ts` et `backend/src/fournisseurs/ollama.ts` (`env` : `ANTHROPIC_BASE_URL`, `ANTHROPIC_AUTH_TOKEN=ollama`, `ANTHROPIC_API_KEY=""`, `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`, à partir d'un `process.env` filtré sans clé)
-- [ ] T027 [US1] Implémenter `backend/src/agents/service-agents.ts` (lancement : copie figée des paramètres, statut `en_cours`, enregistrement de chaque élément au fil de l'eau, `fin_tour` → `attente_reponse`, `erreur` → statut `erreur` + `finiLe`, diffusion `agent_cree` / `agent_mis_a_jour` / `element_ajoute`)
+- [ ] T027 [US1] Implémenter `backend/src/agents/service-agents.ts` (lancement : copie figée des paramètres, statut `en_cours`, `debutTourLe`, `derniereActiviteLe` mis à jour à chaque élément, `nbTours` / `nbEtapes`, enregistrement de chaque élément au fil de l'eau, `fin_tour` → `attente_reponse`, `erreur` → statut `erreur` + `finiLe`, diffusion `agent_cree` / `agent_mis_a_jour` / `element_ajoute`)
 - [ ] T028 [US1] Implémenter `POST /api/agents`, `GET /api/agents`, `GET /api/agents/:id` dans `backend/src/routes/agents.ts` (refus `422 dossier_introuvable` si le dossier n'existe plus)
 - [ ] T029 [US1] Créer l'écran de lancement `frontend/src/app/lancement/` (choix de la définition, tâche, bouton Lancer : 3 actions, SC-001)
-- [ ] T030 [US1] Créer la vue agent `frontend/src/app/vue-agent/` (en-tête statut/modèle/durée, liste des éléments par type, résultats repliés, indicateur d'activité, élément de fin de tour)
-- [ ] T031 [US1] Tâche d'exploration manuelle : lancer un vrai agent Ollama via `MoteurSdk`, enregistrer les messages SDK obtenus comme fixtures de T022 et noter les écarts dans [research.md](research.md)
+- [ ] T030 [US1] Créer la vue agent `frontend/src/app/vue-agent/` (en-tête statut/modèle/durée, liste des éléments par type, résultats repliés, indicateur d'activité avec durée du tour en cours et « dernière activité il y a … », élément de fin de tour avec étapes, durée, coût et limite atteinte)
+- [ ] T031 [US1] Tâche d'exploration manuelle : lancer un vrai agent Ollama via `MoteurSdk`, enregistrer les messages SDK obtenus comme fixtures de T022 et consigner dans [research.md](research.md) (R2) : qu'après `interrupt()` la requête accepte un nouveau message (sinon appliquer le repli `resume`), si `num_turns` et le coût sont cumulés ou par tour, et le délai avant erreur quand Ollama est arrêté pendant un tour (US7-AC4)
 
 **Checkpoint**: MVP — lancer et suivre un agent fonctionne
 
@@ -122,19 +122,19 @@ Workspace npm : `shared/src/`, `backend/src/`, `backend/tests/`, `frontend/src/a
 
 **Independent Test**: agent simulé qui appelle un outil automatique, un outil soumis à validation, un outil absent et un fichier hors du dossier.
 
-- [ ] T038 [US3] **Exploration préalable (bloquante)** : avec Ollama, vérifier que le hook `PreToolUse` reçoit chaque appel (Read dans le dossier, Write, Bash) et que son `deny` est respecté ; consigner le résultat dans [research.md](research.md) (section R3) et ajuster T042 si le repli sur `canUseTool` seul est nécessaire
+- [ ] T038 [US3] **Exploration préalable (bloquante)** : avec Ollama, vérifier que le hook `PreToolUse` reçoit chaque appel (Read dans le dossier, Write, Bash), que `deny` est respecté, que `ask` déclenche `canUseTool` même pour une lecture dans le dossier, et qu'un hook qui lève une exception **bloque** l'outil avec `onFailure: 'block'` ; consigner le résultat dans [research.md](research.md) (section R3) et ajuster T043 si nécessaire
 
 ### Tests for User Story 3 ⚠️
 
-- [ ] T039 [P] [US3] Tests unitaires `backend/tests/unit/decider.test.ts` : `US3-AC4` (outil absent → refus `outil_non_disponible`), `US3-AC6` (automatique dans le dossier → autoriser), `US3-AC8` (`file_path`, `path`, `notebook_path`, préfixe de `pattern` hors dossier, `..`, lien symbolique → refus `hors_dossier`, y compris pour un outil autorisé pour la suite), outil soumis à validation → demander, `Bash` jamais automatique
+- [ ] T039 [P] [US3] Tests unitaires `backend/tests/unit/decider.test.ts` : `US3-AC4` (outil absent → refus `outil_non_disponible`), `US3-AC6` (automatique dans le dossier → autoriser), `US3-AC8` (`file_path`, `path`, `notebook_path`, préfixe de `pattern` hors dossier, `..`, lien symbolique → refus `hors_dossier`, y compris pour un outil autorisé pour la suite), outil soumis à validation → demander, `Bash` jamais automatique ; adaptateur du hook (`backend/src/moteur/hooks.ts`) : `refuser` → `deny`, `autoriser` → `allow`, `demander` → `ask` sans attendre, exception de `decider` → `deny`, matcher déclaré avec `onFailure: 'block'` (constitution III)
 - [ ] T040 [P] [US3] Tests d'intégration `backend/tests/integration/us3-permissions.test.ts` : `US3-AC1` (`attente_permission` + élément `demande_permission` avec paramètres complets), `US3-AC2`, `US3-AC3` (motif transmis à l'agent), `US3-AC5` (aucune expiration après une longue attente simulée), `US3-AC7` (appel suivant du même outil sans demande, définition inchangée, autre agent non affecté), décision en double → `{ ignoree: true }` (FR-021)
 - [ ] T041 [P] [US3] Tests de composant `frontend/src/app/vue-agent/demande-permission.spec.ts` : `US3-AC1` (outil, paramètres, trois actions), `US3-AC2`, `US3-AC3` (motif optionnel), `US3-AC7`, disparition de la demande après décision reçue d'un autre onglet
 
 ### Implementation for User Story 3
 
 - [ ] T042 [US3] Implémenter `backend/src/agents/decider.ts` (fonction pure, règles 1 à 4 de research R3, résolution `path.resolve` + `realpath` du plus long ancêtre existant)
-- [ ] T043 [US3] Brancher `decider` dans `backend/src/moteur/moteur-sdk.ts` (hook `PreToolUse` + `canUseTool` de secours, même fonction) et dans `MoteurSimule`
-- [ ] T044 [US3] Gérer les demandes dans `backend/src/agents/service-agents.ts` (une demande en attente par agent, statut `attente_permission`, attente sans délai, décision unique, `outilsAutorisesPourLaSuite`, éléments `decision_permission` et `refus_automatique`) et la route `POST /api/agents/:id/permissions/:demandeId` dans `backend/src/routes/agents.ts`
+- [ ] T043 [US3] Brancher `decider` dans `backend/src/moteur/hooks.ts` et `backend/src/moteur/moteur-sdk.ts` : hook `PreToolUse` qui répond immédiatement `deny` / `allow` / `ask` et n'attend jamais l'utilisateur, déclaré avec `onFailure: 'block'` ; `canUseTool` qui réapplique `decider` puis, pour « demander », attend la décision sans délai et abandonne l'attente sur le `signal` d'annulation (research R3) ; même logique dans `MoteurSimule`
+- [ ] T044 [US3] Gérer les demandes dans `backend/src/agents/service-agents.ts` (une demande en attente par agent créée depuis `canUseTool`, statut `attente_permission`, attente sans délai, décision unique, `outilsAutorisesPourLaSuite`, éléments `decision_permission` et `refus_automatique`) et la route `POST /api/agents/:id/permissions/:demandeId` dans `backend/src/routes/agents.ts`
 - [ ] T045 [US3] Créer le composant `frontend/src/app/vue-agent/demande-permission/` (outil et paramètres complets, « Autoriser », « Toujours autoriser cet outil pour cet agent », « Refuser » avec motif optionnel ; affichage des refus automatiques et des décisions dans la conversation)
 
 **Checkpoint**: les trois stories P1 sont livrées
@@ -185,14 +185,14 @@ Workspace npm : `shared/src/`, `backend/src/`, `backend/tests/`, `frontend/src/a
 
 ### Tests for User Story 6 ⚠️
 
-- [ ] T054 [P] [US6] Tests d'intégration `backend/tests/integration/us6-definitions.test.ts` : `US6-AC1`, `US6-AC2` (nom vide ou > 80 caractères, dossier inexistant ou relatif, modèle absent, aucun outil, `Bash` automatique, `maxTours` hors 1 à 200 → 400 avec `champs`), `US6-AC3` (agent déjà lancé inchangé), `US6-AC4` (`ajustements` appliqués, définition inchangée), `US6-AC5` (agents existants consultables), `US6-AC6` (nom en double, casse ignorée → 409 `nom_deja_utilise`)
+- [ ] T054 [P] [US6] Tests d'intégration `backend/tests/integration/us6-definitions.test.ts` : `US6-AC1`, `US6-AC2` (nom vide ou > 80 caractères, dossier inexistant ou relatif, modèle absent, aucun outil, `Bash` automatique, `maxEtapesParTour` hors 1 à 200 → 400 avec `champs`), `US6-AC3` (agent déjà lancé inchangé), `US6-AC4` (`ajustements` appliqués, définition inchangée), `US6-AC5` (agents existants consultables), `US6-AC6` (nom en double, casse ignorée → 409 `nom_deja_utilise`)
 - [ ] T055 [P] [US6] Tests de composants `frontend/src/app/definitions/definitions.spec.ts` et `frontend/src/app/lancement/ajustements.spec.ts` : `US6-AC1`, `US6-AC2` (erreurs par champ), `US6-AC4`, `US6-AC5` (confirmation)
 
 ### Implementation for User Story 6
 
 - [ ] T056 [US6] Compléter `backend/src/routes/definitions.ts` : schémas de validation Fastify, `GET /:id`, `PUT /:id`, `DELETE /:id`, vérification d'existence du dossier, diffusion `definitions_modifiees`, et `GET /api/outils` (`Bash` : `automatiquePossible: false`)
 - [ ] T057 [US6] Gérer `ajustements` dans `POST /api/agents` (`backend/src/routes/agents.ts` et service) avec la même validation que les définitions
-- [ ] T058 [US6] Créer l'écran `frontend/src/app/definitions/` (liste, formulaire réactif : nom, prompt système, outils avec mode automatique/validation, dossier, modèle, max tours ; suppression avec confirmation)
+- [ ] T058 [US6] Créer l'écran `frontend/src/app/definitions/` (liste, formulaire réactif : nom, prompt système, outils avec mode automatique/validation, dossier, modèle, nombre maximal d'étapes par tour ; suppression avec confirmation)
 - [ ] T059 [US6] Ajouter au lancement `frontend/src/app/lancement/` le formulaire pré-rempli et modifiable pour ce seul lancement
 
 ---
@@ -241,7 +241,7 @@ Workspace npm : `shared/src/`, `backend/src/`, `backend/tests/`, `frontend/src/a
 - [ ] T071 [P] Test d'intégration `backend/tests/integration/multi-onglets.test.ts` : deux clients WS reçoivent les mêmes événements ; reconnexion et resynchronisation après coupure (cas limites)
 - [ ] T072 [P] Vérifier la fluidité de la vue avec 5 000 éléments et des résultats de plusieurs milliers de lignes (`frontend/src/app/vue-agent/`, liste virtuelle Material CDK si nécessaire)
 - [ ] T073 Vérifier qu'aucun secret n'apparaît dans les journaux, réponses et événements (revue de `backend/src/`), et que `.env` et `data/` sont ignorés
-- [ ] T074 Dérouler les 10 scénarios manuels de [quickstart.md](quickstart.md) avec Ollama (et Claude si une clé est disponible) ; consigner les écarts
+- [ ] T074 Dérouler les 12 scénarios manuels de [quickstart.md](quickstart.md) avec Ollama (et Claude si une clé est disponible), dont les mesures SC-002 (délai d'affichage < 1 s) et SC-005 (tour de 10 min sans erreur) ; consigner les écarts
 - [ ] T075 Mettre à jour `CLAUDE.md` (commandes réelles, pièges rencontrés) et vérifier que chaque `USx-ACy` de [spec.md](spec.md) a au moins un test (`grep` des noms de tests)
 
 ---
@@ -254,6 +254,7 @@ Workspace npm : `shared/src/`, `backend/src/`, `backend/tests/`, `frontend/src/a
 - **US1** dépend du socle seulement ; c'est le MVP.
 - **US2** dépend de US1 (service d'agents) pour l'ordonnanceur.
 - **US3** dépend de US1 (moteur SDK) ; **T038 bloque T042–T043**.
+- **T031** (exploration US1) conditionne T025 : si `interrupt()` ferme la requête, appliquer le repli `resume` de research R2 avant de poursuivre.
 - **US4**, **US5** dépendent de US1 ; US5 utilise les demandes de US3 pour `US5-AC2`.
 - **US6** dépend du socle (T017) ; peut avancer en parallèle de US2–US5 côté serveur.
 - **US7** dépend de US1 (T026) ; indépendante des autres.
