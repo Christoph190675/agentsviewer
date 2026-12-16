@@ -1,0 +1,23 @@
+{
+  "name": "pilote",
+  "private": true,
+  "description": "Pilotage local d'agents construits avec le Claude Agent SDK",
+  "workspaces": [
+    "shared",
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "concurrently -n serveur,front -c blue,green \"npm run dev -w backend\" \"npm start -w frontend\"",
+    "test": "npm run typecheck -w shared && npm test -w backend && npm test -w frontend -- --watch=false",
+    "build": "npm run build -w backend && npm run build -w frontend",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.0",
+    "eslint": "^9.39.0",
+    "typescript-eslint": "^8.48.0",
+    "@eslint/js": "^9.39.0"
+  },
+  "type": "module"
+}

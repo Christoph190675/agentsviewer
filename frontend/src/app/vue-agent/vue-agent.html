@@ -1,0 +1,117 @@
+@if (erreurChargement(); as message) {
+  <p class="erreur" role="alert">{{ message }}</p>
+}
+@if (agent(); as a) {
+  <header class="entete">
+    <h1>{{ a.nomDefinition }}</h1>
+    <div class="infos">
+      <span class="statut" [attr.data-statut]="a.statut">{{ libelleStatut(a) }}</span>
+      <span>{{ a.parametres.modele.fournisseur === 'ollama' ? 'Local' : 'Claude' }} · {{ a.parametres.modele.nom }}</span>
+      <span>Durée : {{ dureeTotale() }}</span>
+      <app-arret [agentId]="a.id" [statut]="a.statut" />
+      <app-suppression [agentId]="a.id" [statut]="a.statut" />
+    </div>
+  </header>
+
+  @if (travaille()) {
+    <div class="activite" role="status">
+      <mat-progress-bar mode="indeterminate" />
+      <span>
+        L'agent travaille — tour en cours depuis {{ dureeTour() }}, dernière activité il y a
+        {{ derniereActivite() }}.
+      </span>
+    </div>
+  }
+
+  @if (a.statut === 'interrompu') {
+    <p class="interrompu" role="status">
+      Agent interrompu par un redémarrage du serveur : il ne peut pas être repris. Sa conversation
+      est conservée jusqu'au dernier élément enregistré.
+    </p>
+  }
+
+  <ol class="conversation">
+    @for (e of elements(); track e.seq) {
+      <li [class]="'element ' + e.type">
+        @switch (e.type) {
+          @case ('message_utilisateur') {
+            <div class="bulle utilisateur">{{ e.texte }}</div>
+          }
+          @case ('message_agent') {
+            <div class="bulle agent">{{ e.texte }}</div>
+          }
+          @case ('appel_outil') {
+            <div class="outil">
+              <strong>🔧 {{ e.outil }}</strong>
+              <pre>{{ e.parametres | json }}</pre>
+            </div>
+          }
+          @case ('resultat_outil') {
+            <div class="resultat" [class.en-erreur]="e.estErreur">
+              <span class="etiquette">{{ e.estErreur ? 'Échec' : 'Résultat' }}</span>
+              @if (estLong(e) && !deplies().has(e.seq)) {
+                <pre>{{ apercu(e.texte) }}…</pre>
+                <button mat-button type="button" (click)="basculer(e.seq)">Déplier</button>
+              } @else {
+                <pre>{{ e.texte }}</pre>
+                @if (estLong(e)) {
+                  <button mat-button type="button" (click)="basculer(e.seq)">Replier</button>
+                }
+              }
+              @if (e.tronque) {
+                <p class="note">Résultat tronqué : seuls les 200 000 premiers caractères sont conservés.</p>
+              }
+            </div>
+          }
+          @case ('demande_permission') {
+            @if (demandeEnAttente()?.demandeId === e.demandeId) {
+              <app-demande-permission [agentId]="a.id" [demande]="e" />
+            } @else {
+              <div class="etiquette">Demande de permission : {{ e.outil }}</div>
+            }
+          }
+          @case ('decision_permission') {
+            <div class="decision" [class.refus]="e.decision === 'refusee'">
+              {{ libellesDecision[e.decision] }}{{ e.origine === 'arret' ? " (agent arrêté)" : e.origine === 'interruption' ? ' (tour interrompu)' : '' }}
+              @if (e.motif) {
+                — motif : {{ e.motif }}
+              }
+            </div>
+          }
+          @case ('refus_automatique') {
+            <div class="refus">
+              Refusé automatiquement : {{ e.outil }}
+              {{ e.raison === 'hors_dossier' ? '— ' + e.chemin + ' est hors du dossier de travail' : "— outil non disponible pour cet agent" }}
+            </div>
+          }
+          @case ('fin_tour') {
+            <div class="fin-tour">
+              Fin du tour : {{ e.nbEtapes }} étape{{ e.nbEtapes > 1 ? 's' : '' }}, {{ formaterDuree(e.dureeMs) }}
+              @if (e.coutUsd !== undefined) {
+                , coût {{ e.coutUsd.toFixed(4) }} $
+              }
+              @if (e.limiteAtteinte) {
+                <strong> — limite d'étapes atteinte</strong>
+              }
+            </div>
+          }
+          @case ('arret') {
+            <div class="arret" role="status">
+              Agent arrêté par l'utilisateur.
+              @if (e.outilEnCours) {
+                L'outil {{ e.outilEnCours }} était en cours d'exécution : son effet a pu être partiel.
+              }
+            </div>
+          }
+          @case ('erreur') {
+            <div class="erreur" role="alert">{{ e.message }}</div>
+          }
+        }
+      </li>
+    }
+  </ol>
+
+  <app-saisie [agentId]="a.id" [statut]="a.statut" />
+} @else if (!erreurChargement()) {
+  <p>Chargement…</p>
+}
