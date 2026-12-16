@@ -281,6 +281,39 @@ export class ServiceAgents {
     }
   }
 
+  // ---------------------------------------------------------------- Historique (US8)
+
+  /**
+   * Au démarrage du serveur : les agents qui étaient actifs passent « interrompu » (FR-030).
+   * Aucun n'est repris ; leur conversation reste telle qu'enregistrée (US8-AC2).
+   */
+  interrompreAgentsActifs(): number {
+    let n = 0;
+    for (const agent of this.deps.depots.agents.lister()) {
+      if (!estActif(agent.statut)) continue;
+      const demande = this.deps.depots.demandes.enAttente(agent.id);
+      if (demande) this.deps.depots.demandes.decider(demande.id, 'refusee', null, this.horodatage());
+      agent.debutTourLe = null;
+      this.changerStatut(agent, 'interrompu');
+      n += 1;
+    }
+    return n;
+  }
+
+  /** Supprime définitivement un agent fini, avec sa conversation (FR-031, US8-AC3). */
+  supprimer(id: string): void {
+    const agent = this.trouver(id);
+    if (estActif(agent.statut)) {
+      throw new ErreurMetier(
+        'transition_invalide',
+        "Un agent actif ne peut pas être supprimé : arrêtez-le d'abord.",
+        409,
+      );
+    }
+    this.deps.depots.agents.supprimer(id);
+    this.deps.diffuseur.diffuser({ type: 'agent_supprime', agentId: id });
+  }
+
   // ---------------------------------------------------------------- Arrêt (US5)
 
   /** Arrête un agent actif : il cesse tout travail au plus tôt (FR-025, FR-022). */

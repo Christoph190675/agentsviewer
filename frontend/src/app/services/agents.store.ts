@@ -74,6 +74,10 @@ export class AgentsStore {
       }
       case 'agent_supprime':
         this.agents.update((liste) => liste.filter((a) => a.id !== e.agentId));
+        if (this.ouvert()?.agent.id === e.agentId) {
+          this.ouvert.set(null);
+          this.erreurChargement.set('Cet agent a été supprimé.');
+        }
         return;
       case 'element_ajoute': {
         const o = this.ouvert();

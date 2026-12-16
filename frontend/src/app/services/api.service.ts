@@ -99,4 +99,8 @@ export class ApiService {
   listerModeles(): Promise<ModeleDisponible[]> {
     return this.appel(firstValueFrom(this.http.get<ModeleDisponible[]>('/api/modeles')));
   }
+
+  async supprimerAgent(agentId: string): Promise<void> {
+    await this.appel(firstValueFrom(this.http.delete(`/api/agents/${encodeURIComponent(agentId)}`)));
+  }
 }

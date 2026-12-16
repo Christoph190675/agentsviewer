@@ -50,6 +50,9 @@ export async function construireApp(options: OptionsApp): Promise<Pilote> {
     maintenant: options.maintenant,
     maxAgentsLocaux: options.config.maxAgentsLocaux,
   });
+  // Les agents actifs lors du dernier arrêt ne peuvent pas être repris (FR-030).
+  const interrompus = service.interrompreAgentsActifs();
+  if (interrompus > 0) app.log.info(`${interrompus} agent(s) actif(s) passé(s) au statut « interrompu ».`);
 
   app.setErrorHandler((erreur, _req, rep) => {
     let corps: ErreurApi;

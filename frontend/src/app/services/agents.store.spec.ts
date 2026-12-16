@@ -55,4 +55,13 @@ describe('AgentsStore', () => {
     store.appliquer({ type: 'agent_mis_a_jour', agent: { ...resume('a1', 'erreur'), finiLe: '2026-12-16T10:05:00.000Z' } });
     expect(store.ouvert()?.agent).toMatchObject({ statut: 'erreur', finiLe: '2026-12-16T10:05:00.000Z' });
   });
+
+  it('US8-AC3 : un agent supprimé disparaît de la liste et de la vue ouverte', async () => {
+    store.appliquer({ type: 'instantane', agents: [resume('a1'), resume('a2')] });
+    await store.ouvrir('a1');
+    store.appliquer({ type: 'agent_supprime', agentId: 'a1' });
+    expect(store.agents().map((a) => a.id)).toEqual(['a2']);
+    expect(store.ouvert()).toBeNull();
+    expect(store.erreurChargement()).toBe('Cet agent a été supprimé.');
+  });
 });

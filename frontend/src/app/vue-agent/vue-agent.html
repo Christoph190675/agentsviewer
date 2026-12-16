@@ -9,6 +9,7 @@
       <span>{{ a.parametres.modele.fournisseur === 'ollama' ? 'Local' : 'Claude' }} · {{ a.parametres.modele.nom }}</span>
       <span>Durée : {{ dureeTotale() }}</span>
       <app-arret [agentId]="a.id" [statut]="a.statut" />
+      <app-suppression [agentId]="a.id" [statut]="a.statut" />
     </div>
   </header>
 
@@ -20,6 +21,13 @@
         {{ derniereActivite() }}.
       </span>
     </div>
+  }
+
+  @if (a.statut === 'interrompu') {
+    <p class="interrompu" role="status">
+      Agent interrompu par un redémarrage du serveur : il ne peut pas être repris. Sa conversation
+      est conservée jusqu'au dernier élément enregistré.
+    </p>
   }
 
   <ol class="conversation">

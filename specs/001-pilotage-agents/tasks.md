@@ -224,14 +224,14 @@ Workspace npm : `shared/src/`, `backend/src/`, `backend/tests/`, `frontend/src/a
 
 ### Tests for User Story 8 ⚠️
 
-- [ ] T065 [P] [US8] Tests d'intégration `backend/tests/integration/us8-historique.test.ts` (base dans un fichier temporaire, app recréée) : `US8-AC1` (agents définitifs et conversations complètes, lecture seule), `US8-AC2` (agents `en_cours`, `en_file`, `attente_permission`, `attente_reponse` → `interrompu`, conversation jusqu'au dernier élément), `US8-AC3` (suppression d'un agent définitif, absent après redémarrage ; agent actif → 409)
-- [ ] T066 [P] [US8] Test de composant `frontend/src/app/vue-agent/suppression.spec.ts` : `US8-AC3` (confirmation, retour au tableau de bord), `US8-AC1` (aucune action pour un agent `interrompu`)
+- [X] T065 [P] [US8] Tests d'intégration `backend/tests/integration/us8-historique.test.ts` (base dans un fichier temporaire, app recréée) : `US8-AC1` (agents définitifs et conversations complètes, lecture seule), `US8-AC2` (agents `en_cours`, `en_file`, `attente_permission`, `attente_reponse` → `interrompu`, conversation jusqu'au dernier élément), `US8-AC3` (suppression d'un agent définitif, absent après redémarrage ; agent actif → 409)
+- [X] T066 [P] [US8] Test de composant `frontend/src/app/vue-agent/suppression.spec.ts` : `US8-AC3` (confirmation, retour au tableau de bord), `US8-AC1` (aucune action pour un agent `interrompu`)
 
 ### Implementation for User Story 8
 
-- [ ] T067 [US8] Au démarrage, passer les agents actifs à `interrompu` avec `finiLe` (`backend/src/agents/service-agents.ts`, appelé depuis `backend/src/app.ts`)
-- [ ] T068 [US8] Implémenter `DELETE /api/agents/:id` dans `backend/src/routes/agents.ts` (seulement en statut définitif) avec diffusion `agent_supprime`
-- [ ] T069 [US8] Ajouter « Supprimer » avec confirmation dans `frontend/src/app/vue-agent/` et le traitement de `agent_supprime` dans `frontend/src/app/services/agents.store.ts`
+- [X] T067 [US8] Au démarrage, passer les agents actifs à `interrompu` avec `finiLe` (`backend/src/agents/service-agents.ts`, appelé depuis `backend/src/app.ts`)
+- [X] T068 [US8] Implémenter `DELETE /api/agents/:id` dans `backend/src/routes/agents.ts` (seulement en statut définitif) avec diffusion `agent_supprime`
+- [X] T069 [US8] Ajouter « Supprimer » avec confirmation dans `frontend/src/app/vue-agent/` et le traitement de `agent_supprime` dans `frontend/src/app/services/agents.store.ts`
 
 ---
 

@@ -24,3 +24,4 @@ pre { white-space: pre-wrap; word-break: break-word; margin: 4px 0; font-size: 1
 .erreur { color: var(--mat-sys-error); }
 .decision { font-size: 13px; color: var(--mat-sys-on-surface-variant); }
 .arret { font-size: 13px; border-top: 1px dashed var(--mat-sys-outline-variant); padding-top: 6px; }
+.interrompu { color: var(--mat-sys-on-surface-variant); font-style: italic; }

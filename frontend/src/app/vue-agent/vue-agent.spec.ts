@@ -3,6 +3,7 @@ import { signal } from '@angular/core';
 import type { ContenuElement, ElementConversation } from '@pilote/shared';
 import { AgentsStore, type AgentOuvert } from '../services/agents.store';
 import { ApiService } from '../services/api.service';
+import { provideRouter } from '@angular/router';
 import { agentComplet } from '../testing/fabriques';
 import { VueAgent } from './vue-agent';
 
@@ -33,6 +34,7 @@ describe('VueAgent', () => {
           provide: AgentsStore,
           useValue: { ouvert, erreurChargement: signal(null), ouvrir: vi.fn(async () => undefined), fermer: vi.fn() },
         },
+        provideRouter([]),
         { provide: ApiService, useValue: { deciderPermission: vi.fn(async () => ({ ignoree: false })) } },
       ],
     });
@@ -150,5 +152,14 @@ describe('VueAgent', () => {
     const f = await afficher([el(1, { type: 'message_utilisateur', texte: 't' })], 'en_cours');
     const boutons = [...f.nativeElement.querySelectorAll('button')].map((b) => b.textContent?.trim());
     expect(boutons).toContain('Arrêter');
+  });
+
+  it('US8-AC1 / US8-AC2 : agent interrompu → conversation lisible, aucune action sauf « Supprimer »', async () => {
+    const f = await afficher([el(1, { type: 'message_utilisateur', texte: 'Résume' })], 'interrompu');
+    expect(texte(f)).toContain('interrompu par un redémarrage du serveur');
+    expect(f.nativeElement.querySelector('.bulle.utilisateur')?.textContent).toContain('Résume');
+    const boutons = [...f.nativeElement.querySelectorAll('button')].map((b) => b.textContent?.trim());
+    expect(boutons).toEqual(['Supprimer']);
+    expect(f.nativeElement.querySelector('textarea')).toBeNull();
   });
 });
