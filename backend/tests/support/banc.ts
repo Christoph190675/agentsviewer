@@ -8,7 +8,6 @@ import type { AddressInfo } from 'node:net';
 import type { Definition, DefinitionSaisie, Evenement } from '@pilote/shared';
 import { construireApp, type Pilote } from '../../src/app.js';
 import { lireConfig } from '../../src/config.js';
-import { FournisseurOllama } from '../../src/fournisseurs/fournisseur.js';
 import { MoteurSimule } from './moteur-simule.js';
 
 export class Horloge {
@@ -27,18 +26,28 @@ export interface Banc extends Pilote {
   fermer(): Promise<void>;
 }
 
-export async function creerBanc(options: { avecClaude?: boolean; maxAgentsLocaux?: number } = {}): Promise<Banc> {
+export interface OptionsBanc {
+  /** Une clé d'API (factice) est configurée : Claude est disponible. */
+  avecClaude?: boolean;
+  maxAgentsLocaux?: number;
+  /** Adresse d'Ollama (un faux serveur dans les tests US7). */
+  ollamaUrl?: string;
+}
+
+export async function creerBanc(options: OptionsBanc = {}): Promise<Banc> {
   const moteur = new MoteurSimule();
   const horloge = new Horloge();
-  const config = { ...lireConfig({}), cheminBase: ':memory:', maxAgentsLocaux: options.maxAgentsLocaux ?? 1 };
+  const config = {
+    ...lireConfig({}),
+    cheminBase: ':memory:',
+    maxAgentsLocaux: options.maxAgentsLocaux ?? 1,
+    anthropicApiKey: options.avecClaude ? 'sk-ant-cle-de-test' : null,
+    ...(options.ollamaUrl ? { ollamaUrl: options.ollamaUrl } : {}),
+  };
   const pilote = await construireApp({
     config,
     moteur,
     maintenant: horloge.maintenant,
-    fournisseurs: {
-      ollama: new FournisseurOllama(config),
-      ...(options.avecClaude ? { claude: { nom: 'claude' as const, environnement: () => ({}) } } : {}),
-    },
   });
   const dossier = mkdtempSync(join(tmpdir(), 'pilote-test-'));
   let n = 0;

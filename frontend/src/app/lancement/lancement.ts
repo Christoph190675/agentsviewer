@@ -9,7 +9,7 @@ import { MatExpansionModule } from '@angular/material/expansion';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import type { Definition, DefinitionSaisie, LancementAgent, OutilPropose } from '@pilote/shared';
+import type { Definition, DefinitionSaisie, LancementAgent, ModeleDisponible, OutilPropose } from '@pilote/shared';
 import { ApiService, ErreurServeur } from '../services/api.service';
 import { ChampsDefinition, copier, type ErreursChamps, type ValeursDefinition } from '../definitions/champs-definition';
 
@@ -65,7 +65,7 @@ export function calculerAjustements(definition: DefinitionSaisie, valeurs: Valeu
               <mat-panel-title>Ajuster pour ce lancement</mat-panel-title>
               <mat-panel-description>la définition enregistrée ne change pas</mat-panel-description>
             </mat-expansion-panel-header>
-            <app-champs-definition [valeurs]="v" [outilsProposes]="outils()" [erreurs]="erreurs()" [avecNom]="false" />
+            <app-champs-definition [valeurs]="v" [outilsProposes]="outils()" [modeles]="modeles()" [erreurs]="erreurs()" [avecNom]="false" />
           </mat-expansion-panel>
         }
         @if (erreur()) {
@@ -88,6 +88,7 @@ export class Lancement implements OnInit {
 
   protected readonly definitions = signal<Definition[]>([]);
   protected readonly outils = signal<OutilPropose[]>([]);
+  protected readonly modeles = signal<ModeleDisponible[]>([]);
   protected readonly valeurs = signal<ValeursDefinition | null>(null);
   protected readonly erreurs = signal<ErreursChamps>({});
   protected readonly charge = signal(false);
@@ -101,6 +102,7 @@ export class Lancement implements OnInit {
       const [liste, outils] = await Promise.all([this.api.listerDefinitions(), this.api.listerOutils()]);
       this.definitions.set(liste);
       this.outils.set(outils);
+      void this.api.listerModeles().then((m) => this.modeles.set(m), () => undefined);
       if (liste.length === 1) {
         this.definitionId = liste[0]!.id;
         this.choisir();

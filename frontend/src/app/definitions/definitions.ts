@@ -4,7 +4,7 @@ import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
-import type { Definition, OutilPropose } from '@pilote/shared';
+import type { Definition, ModeleDisponible, OutilPropose } from '@pilote/shared';
 import { ApiService, ErreurServeur } from '../services/api.service';
 import { EvenementsService } from '../services/evenements.service';
 import { confirmer } from '../outils/confirmation';
@@ -35,7 +35,7 @@ import { ChampsDefinition, copier, valeursVides, type ErreursChamps, type Valeur
       @if (valeurs(); as v) {
         <section class="formulaire">
           <h2>{{ enEdition() ? 'Modifier la définition' : 'Nouvelle définition' }}</h2>
-          <app-champs-definition [valeurs]="v" [outilsProposes]="outils()" [erreurs]="erreurs()" />
+          <app-champs-definition [valeurs]="v" [outilsProposes]="outils()" [modeles]="modeles()" [erreurs]="erreurs()" />
           @if (erreur(); as message) {
             <p class="erreur" role="alert">{{ message }}</p>
           }
@@ -66,6 +66,7 @@ export class Definitions implements OnInit {
 
   protected readonly definitions = signal<Definition[]>([]);
   protected readonly outils = signal<OutilPropose[]>([]);
+  protected readonly modeles = signal<ModeleDisponible[]>([]);
   /** Valeurs du formulaire ouvert, ou null si aucun. */
   protected readonly valeurs = signal<ValeursDefinition | null>(null);
   /** Identifiant de la définition modifiée, ou null pour une création. */
@@ -86,6 +87,8 @@ export class Definitions implements OnInit {
     try {
       const [outils] = await Promise.all([this.api.listerOutils(), this.charger()]);
       this.outils.set(outils);
+      // La liste des modèles interroge Ollama : elle ne bloque pas l'écran.
+      void this.api.listerModeles().then((m) => this.modeles.set(m), () => undefined);
     } catch (e) {
       this.erreur.set(e instanceof Error ? e.message : String(e));
     }

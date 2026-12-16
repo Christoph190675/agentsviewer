@@ -205,14 +205,14 @@ Workspace npm : `shared/src/`, `backend/src/`, `backend/tests/`, `frontend/src/a
 
 ### Tests for User Story 7 ⚠️
 
-- [ ] T060 [P] [US7] Tests d'intégration `backend/tests/integration/us7-modeles.test.ts` : `US7-AC1` (`GET /api/modeles` liste les modèles de `/api/tags` d'un faux Ollama), `US7-AC2` (avec clé : modèles de `CLAUDE_MODELES`, agent lancé avec un `env` sans `ANTHROPIC_BASE_URL`), `US7-AC3` (sans clé : `disponible: false`, raison, lancement → 422 `fournisseur_indisponible`), `US7-AC4` (Ollama injoignable au lancement ou en cours → `erreur` « Ollama injoignable à … »), `US7-AC5` ; aucune réponse ni événement ne contient la clé
-- [ ] T061 [P] [US7] Tests de composant `frontend/src/app/definitions/choix-modele.spec.ts` : `US7-AC1`, `US7-AC3` (modèles grisés avec raison), `US7-AC5` (fournisseur + nom affichés)
+- [X] T060 [P] [US7] Tests d'intégration `backend/tests/integration/us7-modeles.test.ts` : `US7-AC1` (`GET /api/modeles` liste les modèles de `/api/tags` d'un faux Ollama), `US7-AC2` (avec clé : modèles de `CLAUDE_MODELES`, agent lancé avec un `env` sans `ANTHROPIC_BASE_URL`), `US7-AC3` (sans clé : `disponible: false`, raison, lancement → 422 `fournisseur_indisponible`), `US7-AC4` (Ollama injoignable au lancement ou en cours → `erreur` « Ollama injoignable à … »), `US7-AC5` ; aucune réponse ni événement ne contient la clé
+- [X] T061 [P] [US7] Tests de composant `frontend/src/app/definitions/choix-modele.spec.ts` : `US7-AC1`, `US7-AC3` (modèles grisés avec raison), `US7-AC5` (fournisseur + nom affichés)
 
 ### Implementation for User Story 7
 
-- [ ] T062 [US7] Compléter `backend/src/fournisseurs/ollama.ts` (liste via `GET {OLLAMA_URL}/api/tags`, message « Ollama injoignable à {url} ») et créer `backend/src/fournisseurs/claude.ts` (disponible si `ANTHROPIC_API_KEY`, `CLAUDE_MODELES`, `env` avec clé réservé aux agents Claude)
-- [ ] T063 [US7] Implémenter `GET /api/modeles` dans `backend/src/routes/modeles.ts` et le refus de lancement sur fournisseur indisponible dans le service ; cumul de `coutUsd` pour Claude
-- [ ] T064 [US7] Créer le composant de choix de modèle `frontend/src/app/definitions/choix-modele/` (groupes Local / Claude, modèles indisponibles grisés avec la raison), utilisé par les définitions et le lancement
+- [X] T062 [US7] Compléter `backend/src/fournisseurs/ollama.ts` (liste via `GET {OLLAMA_URL}/api/tags`, message « Ollama injoignable à {url} ») et créer `backend/src/fournisseurs/claude.ts` (disponible si `ANTHROPIC_API_KEY`, `CLAUDE_MODELES`, `env` avec clé réservé aux agents Claude)
+- [X] T063 [US7] Implémenter `GET /api/modeles` dans `backend/src/routes/modeles.ts` et le refus de lancement sur fournisseur indisponible dans le service ; cumul de `coutUsd` pour Claude
+- [X] T064 [US7] Créer le composant de choix de modèle `frontend/src/app/definitions/choix-modele/` (groupes Local / Claude, modèles indisponibles grisés avec la raison), utilisé par les définitions et le lancement
 
 ---
 

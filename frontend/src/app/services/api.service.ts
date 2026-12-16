@@ -12,6 +12,7 @@ import type {
   DetailAgent,
   ErreurApi,
   LancementAgent,
+  ModeleDisponible,
   OutilPropose,
 } from '@pilote/shared';
 
@@ -93,5 +94,9 @@ export class ApiService {
 
   async supprimerDefinition(id: string): Promise<void> {
     await this.appel(firstValueFrom(this.http.delete(`/api/definitions/${encodeURIComponent(id)}`)));
+  }
+
+  listerModeles(): Promise<ModeleDisponible[]> {
+    return this.appel(firstValueFrom(this.http.get<ModeleDisponible[]>('/api/modeles')));
   }
 }

@@ -57,6 +57,10 @@ describe('Ajustements au lancement', () => {
             useValue: {
               listerDefinitions: async () => [definition],
               listerOutils: async () => [{ nom: 'Read', automatiquePossible: true }],
+              listerModeles: async () => [
+                { fournisseur: 'ollama', nom: 'qwen3-8b-16k', disponible: true },
+                { fournisseur: 'ollama', nom: 'qwen3:4b', disponible: true },
+              ],
               lancerAgent,
             },
           },
@@ -67,9 +71,14 @@ describe('Ajustements au lancement', () => {
 
     it('US6-AC4 : le formulaire est pré-rempli ; modifier le modèle l’envoie en ajustement', async () => {
       const f = await creer();
-      expect((f.nativeElement.querySelector('[name="modele"]') as HTMLInputElement).value).toBe('qwen3-8b-16k');
+      expect(f.nativeElement.querySelector('app-choix-modele .mat-mdc-select-value')?.textContent).toContain('qwen3-8b-16k');
       await saisir(f, 'textarea[name="tache"]', 'Résume');
-      await saisir(f, '[name="modele"]', 'qwen3:4b');
+      (f.nativeElement.querySelector('app-choix-modele .mat-mdc-select-trigger') as HTMLElement).click();
+      f.detectChanges();
+      await f.whenStable();
+      (document.querySelector('mat-option[data-modele="ollama:qwen3:4b"]') as HTMLElement).click();
+      f.detectChanges();
+      await f.whenStable();
       (f.nativeElement.querySelector('button[type="submit"]') as HTMLButtonElement).click();
       await f.whenStable();
       expect(lancerAgent).toHaveBeenCalledWith({

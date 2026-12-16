@@ -9,11 +9,12 @@ import { creerDepots, ErreurNomDejaUtilise, type Depots } from './stockage/depot
 import { Diffuseur } from './agents/diffuseur.js';
 import { ErreurMetier, ServiceAgents } from './agents/service-agents.js';
 import type { MoteurAgent } from './moteur/moteur-agent.js';
-import { FournisseurOllama, type FournisseurModeles } from './fournisseurs/fournisseur.js';
+import { FournisseurClaude, FournisseurOllama, type FournisseurModeles } from './fournisseurs/fournisseur.js';
 import type { Fournisseur } from '@pilote/shared';
 import { routesDefinitions } from './routes/definitions.js';
 import { routesAgents } from './routes/agents.js';
 import { routeWs } from './routes/ws.js';
+import { routesModeles } from './routes/modeles.js';
 
 export interface OptionsApp {
   config: Config;
@@ -37,7 +38,10 @@ export async function construireApp(options: OptionsApp): Promise<Pilote> {
   const base = ouvrirBase(options.config.cheminBase);
   const depots = creerDepots(base);
   const diffuseur = new Diffuseur();
-  const fournisseurs = options.fournisseurs ?? { ollama: new FournisseurOllama(options.config) };
+  const fournisseurs = options.fournisseurs ?? {
+    ollama: new FournisseurOllama(options.config),
+    claude: new FournisseurClaude(options.config),
+  };
   const service = new ServiceAgents({
     depots,
     diffuseur,
@@ -71,6 +75,7 @@ export async function construireApp(options: OptionsApp): Promise<Pilote> {
   routesDefinitions(app, depots, diffuseur);
   routesAgents(app, service);
   routeWs(app, diffuseur, service);
+  routesModeles(app, fournisseurs);
   app.addHook('onClose', async () => base.close());
 
   return { app, base, depots, diffuseur, service };

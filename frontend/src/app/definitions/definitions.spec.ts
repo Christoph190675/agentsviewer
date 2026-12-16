@@ -62,6 +62,7 @@ describe('Definitions', () => {
     api = {
       listerDefinitions: vi.fn(async () => [definitionTest('d1', 'Résumeur')]),
       listerOutils: vi.fn(async () => OUTILS),
+      listerModeles: vi.fn(async () => [{ fournisseur: 'ollama', nom: 'qwen3-8b-16k', disponible: true }]),
       creerDefinition: vi.fn(async () => definitionTest('d2', 'Traducteur')),
       modifierDefinition: vi.fn(async () => definitionTest('d1', 'Résumeur')),
       supprimerDefinition: vi.fn(async () => undefined),

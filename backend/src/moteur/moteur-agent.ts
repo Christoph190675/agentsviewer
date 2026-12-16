@@ -43,6 +43,11 @@ export interface OptionsDemarrage {
   env: Record<string, string | undefined>;
   politique: PolitiqueOutils;
   surEvenement: (e: EvenementMoteur) => void;
+  /**
+   * Vérification du fournisseur avant le premier appel au modèle (US7-AC4) : un message lisible
+   * s'il est indisponible, ce qui termine la session sur une erreur sans appeler le modèle.
+   */
+  verifierFournisseur?: () => Promise<string | null>;
 }
 
 export interface SessionMoteur {

@@ -164,12 +164,12 @@ export class ServiceAgents {
       );
     }
     const fournisseur = this.deps.fournisseurs[parametres.modele.fournisseur];
-    if (!fournisseur) {
-      throw new ErreurMetier(
-        'fournisseur_indisponible',
-        `Le fournisseur « ${parametres.modele.fournisseur} » n'est pas disponible.`,
-        422,
-      );
+    const indisponible = fournisseur
+      ? fournisseur.indisponibilite()
+      : `Le fournisseur « ${parametres.modele.fournisseur} » n'est pas configuré.`;
+    if (!fournisseur || indisponible) {
+      const nom = parametres.modele.fournisseur === 'claude' ? 'Claude' : 'Le modèle local';
+      throw new ErreurMetier('fournisseur_indisponible', `${nom} n'est pas disponible : ${indisponible}`, 422);
     }
 
     const maintenant = this.horodatage();
@@ -217,6 +217,7 @@ export class ServiceAgents {
         env: fournisseur.environnement(this.deps.env ?? process.env),
         politique: this.politique(agent.id),
         surEvenement: (e) => this.surEvenement(agent.id, e),
+        verifierFournisseur: () => fournisseur.verifier(),
       });
     };
     if (parametres.modele.fournisseur === 'ollama') {

@@ -8,7 +8,8 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import type { DefinitionSaisie, ModeOutil, OutilPropose } from '@pilote/shared';
+import type { ChoixModele, DefinitionSaisie, ModeOutil, ModeleDisponible, OutilPropose } from '@pilote/shared';
+import { ChoixModeleChamp } from './choix-modele/choix-modele';
 
 export type ValeursDefinition = DefinitionSaisie;
 export type ErreursChamps = Partial<Record<keyof DefinitionSaisie, string>>;
@@ -37,7 +38,7 @@ export function copier(v: DefinitionSaisie): ValeursDefinition {
 
 @Component({
   selector: 'app-champs-definition',
-  imports: [FormsModule, MatCheckboxModule, MatFormFieldModule, MatInputModule, MatSelectModule],
+  imports: [FormsModule, MatCheckboxModule, MatFormFieldModule, MatInputModule, MatSelectModule, ChoixModeleChamp],
   template: `
     @let v = valeurs();
     @let e = erreurs();
@@ -93,20 +94,13 @@ export function copier(v: DefinitionSaisie): ValeursDefinition {
       </mat-form-field>
 
       <div class="ligne">
-        <mat-form-field>
-          <mat-label>Fournisseur</mat-label>
-          <mat-select name="fournisseur" [(ngModel)]="v.modele.fournisseur" [ngModelOptions]="{ standalone: true }">
-            <mat-option value="ollama">Local (Ollama)</mat-option>
-            <mat-option value="claude">Claude</mat-option>
-          </mat-select>
-        </mat-form-field>
-        <mat-form-field class="large">
-          <mat-label>Modèle</mat-label>
-          <input matInput name="modele" [(ngModel)]="v.modele.nom" [ngModelOptions]="{ standalone: true }" />
-          @if (e.modele) {
-            <mat-hint class="erreur" data-champ="modele">{{ e.modele }}</mat-hint>
-          }
-        </mat-form-field>
+        <app-choix-modele
+          class="large"
+          [modeles]="modeles()"
+          [valeur]="v.modele"
+          (valeurChange)="changerModele($event)"
+          [erreur]="e.modele"
+        />
         <mat-form-field>
           <mat-label>Étapes max. par tour</mat-label>
           <input
@@ -131,7 +125,7 @@ export function copier(v: DefinitionSaisie): ValeursDefinition {
     .outils { border: 1px solid var(--mat-sys-outline-variant); border-radius: 8px; padding: 8px 12px; margin: 0 0 16px; }
     .outil { display: flex; align-items: center; gap: 12px; min-height: 40px; }
     .mode { width: 200px; }
-    .ligne { display: flex; gap: 12px; flex-wrap: wrap; }
+    .ligne { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-start; }
     .large { flex: 1; }
     .erreur { color: var(--mat-sys-error); }
   `,
@@ -139,6 +133,7 @@ export function copier(v: DefinitionSaisie): ValeursDefinition {
 export class ChampsDefinition {
   readonly valeurs = input.required<ValeursDefinition>();
   readonly outilsProposes = input.required<OutilPropose[]>();
+  readonly modeles = input<ModeleDisponible[]>([]);
   readonly erreurs = input<ErreursChamps>({});
   readonly avecNom = input(true);
 
@@ -155,6 +150,10 @@ export class ChampsDefinition {
     v.outils = coche
       ? [...v.outils.filter((x) => x.nom !== o.nom), { nom: o.nom, mode: o.automatiquePossible ? 'automatique' : 'validation' }]
       : v.outils.filter((x) => x.nom !== o.nom);
+  }
+
+  protected changerModele(m: ChoixModele): void {
+    this.valeurs().modele = m;
   }
 
   protected changerMode(nom: string, mode: ModeOutil): void {
