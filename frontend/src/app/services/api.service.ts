@@ -69,4 +69,12 @@ export class ApiService {
     const r = await this.appel(firstValueFrom(this.http.post<{ ignoree?: boolean } | null>(url, saisie)));
     return { ignoree: r?.ignoree === true };
   }
+
+  async envoyerMessage(agentId: string, texte: string): Promise<void> {
+    await this.appel(firstValueFrom(this.http.post(`/api/agents/${encodeURIComponent(agentId)}/messages`, { texte })));
+  }
+
+  async terminerAgent(agentId: string): Promise<void> {
+    await this.appel(firstValueFrom(this.http.post(`/api/agents/${encodeURIComponent(agentId)}/terminer`, null)));
+  }
 }

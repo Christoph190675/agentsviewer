@@ -220,6 +220,58 @@ export class ServiceAgents {
     return this.trouver(agent.id);
   }
 
+  // ---------------------------------------------------------------- Conversation (US4)
+
+  /** Nouveau message de l'utilisateur : démarre un nouveau tour dans la même conversation (FR-023). */
+  envoyerMessage(id: string, texte: string): void {
+    const contenu = texte?.trim() ?? '';
+    if (contenu === '') {
+      throw new ErreurMetier('validation', 'Le message est vide.', 400, { texte: 'Le message est vide.' });
+    }
+    const agent = this.trouver(id);
+    const etat = this.actifs.get(id);
+    if (agent.statut !== 'attente_reponse' || !etat?.session) {
+      throw new ErreurMetier(
+        'transition_invalide',
+        "On ne peut répondre à l'agent qu'une fois son tour terminé (« en attente d'une réponse »).",
+        409,
+      );
+    }
+    this.ajouterElement(id, { type: 'message_utilisateur', texte: contenu });
+    const demarrer = () => {
+      const a = this.trouver(id);
+      if (a.statut !== 'en_file' && a.statut !== 'attente_reponse') return; // arrêté pendant l'attente
+      a.debutTourLe = this.horodatage();
+      this.changerStatut(a, 'en_cours');
+      etat.session?.pousserMessage(contenu);
+    };
+    if (agent.parametres.modele.fournisseur === 'ollama') {
+      const rang = this.ordonnanceur.demander(id, demarrer);
+      if (rang !== null) this.changerStatut(this.trouver(id), 'en_file');
+    } else {
+      demarrer();
+    }
+  }
+
+  /** Termine la conversation d'un agent qui attend une réponse (FR-024, US4-AC3). */
+  terminer(id: string): void {
+    const agent = this.trouver(id);
+    if (agent.statut !== 'attente_reponse') {
+      throw new ErreurMetier(
+        'transition_invalide',
+        "Seul un agent « en attente d'une réponse » peut être terminé.",
+        409,
+      );
+    }
+    const etat = this.actifs.get(id);
+    this.actifs.delete(id);
+    this.changerStatut(agent, 'termine');
+    if (etat) {
+      etat.termineDemande = true;
+      etat.session?.terminer();
+    }
+  }
+
   // ---------------------------------------------------------------- File d'attente (US2)
 
   /** Rend la place d'un agent local (fin de tour, arrêt, erreur) et met à jour les rangs de la file. */

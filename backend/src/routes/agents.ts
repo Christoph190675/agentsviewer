@@ -32,6 +32,20 @@ export function routesAgents(app: FastifyInstance, service: ServiceAgents): void
     return rep.code(201).send(service.lancer(req.body));
   });
 
+  app.post<{ Params: { id: string }; Body: { texte: string } }>(
+    '/api/agents/:id/messages',
+    { schema: { body: { type: 'object', required: ['texte'], properties: { texte: { type: 'string' } } } } },
+    async (req, rep) => {
+      service.envoyerMessage(req.params.id, req.body.texte);
+      return rep.code(202).send();
+    },
+  );
+
+  app.post<{ Params: { id: string } }>('/api/agents/:id/terminer', async (req, rep) => {
+    service.terminer(req.params.id);
+    return rep.code(202).send();
+  });
+
   // Décision sur une demande de permission (US3) ; 200 { ignoree: true } si déjà décidée (FR-021).
   app.post<{ Params: { id: string; demandeId: string }; Body: DecisionSaisie }>(
     '/api/agents/:id/permissions/:demandeId',

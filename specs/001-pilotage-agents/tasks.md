@@ -149,13 +149,13 @@ Workspace npm : `shared/src/`, `backend/src/`, `backend/tests/`, `frontend/src/a
 
 ### Tests for User Story 4 ⚠️
 
-- [ ] T046 [P] [US4] Tests d'intégration `backend/tests/integration/us4-conversation.test.ts` : `US4-AC1`, `US4-AC2` (nouveau tour dans la même conversation, passage par la file si la limite est atteinte), `US4-AC3` (`termine`, `finiLe`, message suivant → `409 transition_invalide`), `US4-AC4` (message en `en_cours`, `en_file`, `attente_permission` → 409)
-- [ ] T047 [P] [US4] Tests de composant `frontend/src/app/vue-agent/saisie.spec.ts` : `US4-AC1`, `US4-AC2`, `US4-AC3`, `US4-AC4` (champ désactivé hors `attente_reponse`)
+- [X] T046 [P] [US4] Tests d'intégration `backend/tests/integration/us4-conversation.test.ts` : `US4-AC1`, `US4-AC2` (nouveau tour dans la même conversation, passage par la file si la limite est atteinte), `US4-AC3` (`termine`, `finiLe`, message suivant → `409 transition_invalide`), `US4-AC4` (message en `en_cours`, `en_file`, `attente_permission` → 409)
+- [X] T047 [P] [US4] Tests de composant `frontend/src/app/vue-agent/saisie.spec.ts` : `US4-AC1`, `US4-AC2`, `US4-AC3`, `US4-AC4` (champ désactivé hors `attente_reponse`)
 
 ### Implementation for User Story 4
 
-- [ ] T048 [US4] Implémenter `POST /api/agents/:id/messages` et `POST /api/agents/:id/terminer` dans `backend/src/routes/agents.ts` et le service (pousser le message dans la file d'entrée du `query()`, fermer l'entrée pour terminer)
-- [ ] T049 [US4] Créer le composant de saisie `frontend/src/app/vue-agent/saisie/` (champ + Envoyer + Terminer, actifs seulement en `attente_reponse`)
+- [X] T048 [US4] Implémenter `POST /api/agents/:id/messages` et `POST /api/agents/:id/terminer` dans `backend/src/routes/agents.ts` et le service (pousser le message dans la file d'entrée du `query()`, fermer l'entrée pour terminer)
+- [X] T049 [US4] Créer le composant de saisie `frontend/src/app/vue-agent/saisie/` (champ + Envoyer + Terminer, actifs seulement en `attente_reponse`)
 
 ---
 

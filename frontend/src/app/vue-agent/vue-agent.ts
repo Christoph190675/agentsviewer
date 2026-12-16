@@ -8,6 +8,7 @@ import { estActif, type ElementConversation } from '@pilote/shared';
 import { AgentsStore } from '../services/agents.store';
 import { ecart, formaterDuree } from '../outils/duree';
 import { libelleStatut } from '../tableau-de-bord/tableau-de-bord';
+import { Saisie } from './saisie/saisie';
 import { DemandePermissionCarte, type DemandeAffichee } from './demande-permission/demande-permission';
 
 /** Au-delà, un résultat d'outil est replié (US1-AC3). */
@@ -20,7 +21,7 @@ export function estLong(texte: string): boolean {
 
 @Component({
   selector: 'app-vue-agent',
-  imports: [JsonPipe, MatButtonModule, MatProgressBarModule, DemandePermissionCarte],
+  imports: [JsonPipe, MatButtonModule, MatProgressBarModule, DemandePermissionCarte, Saisie],
   templateUrl: './vue-agent.html',
   styleUrl: './vue-agent.scss',
 })

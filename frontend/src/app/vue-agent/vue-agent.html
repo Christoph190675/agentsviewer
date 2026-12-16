@@ -96,6 +96,8 @@
       </li>
     }
   </ol>
+
+  <app-saisie [agentId]="a.id" [statut]="a.statut" />
 } @else if (!erreurChargement()) {
   <p>Chargement…</p>
 }
