@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Clarified (2026-12-16) — en attente de validation
+**Status**: Validated (2026-12-16)
 
 **Input**: User description: "Application web locale qui pilote des agents construits avec le Claude
 Agent SDK : un tableau de bord listant les agents lancés avec leur statut (en cours, en attente
