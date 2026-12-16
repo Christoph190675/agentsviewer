@@ -22,3 +22,14 @@ Development avec Spec Kit.
   `http://localhost:11434` au format de l'API Anthropic (`ANTHROPIC_BASE_URL`,
   `ANTHROPIC_AUTH_TOKEN=ollama`, `ANTHROPIC_API_KEY=""`).
 - Agent de référence : `../resumeur/src/resumeur.ts` (ne pas le modifier).
+
+## Stack (plan 001)
+
+- Workspace npm : `shared/` (contrat typé front/serveur), `backend/`, `frontend/`.
+- Serveur : Node 24, TypeScript strict, Fastify 5 + `@fastify/websocket`, Claude Agent SDK,
+  SQLite via `node:sqlite` (`data/pilote.db`). Écoute sur `127.0.0.1` uniquement.
+- Front : Angular 22 + Angular Material ; appels HTTP/WebSocket uniquement dans
+  `frontend/src/app/services/`.
+- Tests : Vitest ; `MoteurSimule` remplace le SDK (port `MoteurAgent`).
+- Politique d'outils : une seule fonction `decider` (refus hors dossier de travail, Bash jamais
+  automatique), branchée en hook `PreToolUse`. Voir `specs/001-pilotage-agents/research.md`.
