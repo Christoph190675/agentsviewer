@@ -12,6 +12,7 @@ import { AgentsStore } from './services/agents.store';
   template: `
     <mat-toolbar class="barre">
       <span class="titre">Pilote</span>
+      <a mat-button routerLink="/" routerLinkActive="actif" [routerLinkActiveOptions]="{ exact: true }">Tableau de bord</a>
       <a mat-button routerLink="/lancer" routerLinkActive="actif">Lancer un agent</a>
     </mat-toolbar>
     @if (evenements.connexionPerdue()) {

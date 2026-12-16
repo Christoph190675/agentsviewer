@@ -5,7 +5,7 @@
   <header class="entete">
     <h1>{{ a.nomDefinition }}</h1>
     <div class="infos">
-      <span class="statut" [attr.data-statut]="a.statut">{{ libelles[a.statut] }}</span>
+      <span class="statut" [attr.data-statut]="a.statut">{{ libelleStatut(a) }}</span>
       <span>{{ a.parametres.modele.fournisseur === 'ollama' ? 'Local' : 'Claude' }} · {{ a.parametres.modele.nom }}</span>
       <span>Durée : {{ dureeTotale() }}</span>
     </div>

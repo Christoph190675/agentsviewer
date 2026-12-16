@@ -1,10 +1,9 @@
 import type { Routes } from '@angular/router';
 
-// Le tableau de bord (US2) et l'écran des définitions (US6) arrivent avec leurs stories :
-// en attendant, l'accueil mène au lancement.
+// L'écran des définitions (US6) arrive avec sa story.
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'lancer' },
+  { path: '', pathMatch: 'full', loadComponent: () => import('./tableau-de-bord/tableau-de-bord').then((m) => m.TableauDeBord) },
   { path: 'lancer', loadComponent: () => import('./lancement/lancement').then((m) => m.Lancement) },
   { path: 'agents/:id', loadComponent: () => import('./vue-agent/vue-agent').then((m) => m.VueAgent) },
-  { path: '**', redirectTo: 'lancer' },
+  { path: '**', redirectTo: '' },
 ];

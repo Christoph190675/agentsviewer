@@ -27,10 +27,10 @@ export interface Banc extends Pilote {
   fermer(): Promise<void>;
 }
 
-export async function creerBanc(options: { avecClaude?: boolean } = {}): Promise<Banc> {
+export async function creerBanc(options: { avecClaude?: boolean; maxAgentsLocaux?: number } = {}): Promise<Banc> {
   const moteur = new MoteurSimule();
   const horloge = new Horloge();
-  const config = { ...lireConfig({}), cheminBase: ':memory:' };
+  const config = { ...lireConfig({}), cheminBase: ':memory:', maxAgentsLocaux: options.maxAgentsLocaux ?? 1 };
   const pilote = await construireApp({
     config,
     moteur,

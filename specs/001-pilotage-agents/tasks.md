@@ -102,15 +102,15 @@ Workspace npm : `shared/src/`, `backend/src/`, `backend/tests/`, `frontend/src/a
 
 ### Tests for User Story 2 ⚠️
 
-- [ ] T032 [P] [US2] Tests unitaires `backend/tests/unit/ordonnanceur.test.ts` : FIFO, limite configurable, libération à fin de tour / arrêt / erreur / terminer, agents Claude non concernés
-- [ ] T033 [P] [US2] Tests d'intégration `backend/tests/integration/us2-tableau-de-bord.test.ts` : `US2-AC1` (tri du plus récent, `debutTache` 120 caractères), `US2-AC2` (`agent_mis_a_jour` diffusé), `US2-AC3` (`attendUtilisateur`), `US2-AC4` (`finiLe` posé au statut définitif), `US2-AC7` (second agent local → `en_file`, `rangFile` 1), `US2-AC8` (démarrage automatique et rangs mis à jour)
-- [ ] T034 [P] [US2] Tests de composant `frontend/src/app/tableau-de-bord/tableau-de-bord.spec.ts` : `US2-AC1`, `US2-AC2`, `US2-AC3` (mise en évidence), `US2-AC4` (durée qui avance puis figée), `US2-AC5` (clic → vue), `US2-AC6` (état vide), `US2-AC7` (« en file d'attente (rang n) »)
+- [X] T032 [P] [US2] Tests unitaires `backend/tests/unit/ordonnanceur.test.ts` : FIFO, limite configurable, libération à fin de tour / arrêt / erreur / terminer, agents Claude non concernés
+- [X] T033 [P] [US2] Tests d'intégration `backend/tests/integration/us2-tableau-de-bord.test.ts` : `US2-AC1` (tri du plus récent, `debutTache` 120 caractères), `US2-AC2` (`agent_mis_a_jour` diffusé), `US2-AC3` (`attendUtilisateur`), `US2-AC4` (`finiLe` posé au statut définitif), `US2-AC7` (second agent local → `en_file`, `rangFile` 1), `US2-AC8` (démarrage automatique et rangs mis à jour)
+- [X] T034 [P] [US2] Tests de composant `frontend/src/app/tableau-de-bord/tableau-de-bord.spec.ts` : `US2-AC1`, `US2-AC2`, `US2-AC3` (mise en évidence), `US2-AC4` (durée qui avance puis figée), `US2-AC5` (clic → vue), `US2-AC6` (état vide), `US2-AC7` (« en file d'attente (rang n) »)
 
 ### Implementation for User Story 2
 
-- [ ] T035 [US2] Implémenter `backend/src/agents/ordonnanceur.ts` (`PILOTE_MAX_AGENTS_LOCAUX`, défaut 1 ; place prise en début de tour, rendue en fin de tour, à l'arrêt, à l'erreur ; seuls les agents `ollama`)
-- [ ] T036 [US2] Brancher l'ordonnanceur dans `backend/src/agents/service-agents.ts` (lancement ou message en file → `en_file`, démarrage du premier de la file quand une place se libère, `rangFile` recalculé et diffusé)
-- [ ] T037 [US2] Créer le tableau de bord `frontend/src/app/tableau-de-bord/` (table Material : nom, début de tâche, statut, fournisseur + modèle, durée calculée depuis `lanceLe`/`finiLe` ; mise en évidence des agents qui attendent l'utilisateur ; état vide avec lien « Lancer un agent »)
+- [X] T035 [US2] Implémenter `backend/src/agents/ordonnanceur.ts` (`PILOTE_MAX_AGENTS_LOCAUX`, défaut 1 ; place prise en début de tour, rendue en fin de tour, à l'arrêt, à l'erreur ; seuls les agents `ollama`)
+- [X] T036 [US2] Brancher l'ordonnanceur dans `backend/src/agents/service-agents.ts` (lancement ou message en file → `en_file`, démarrage du premier de la file quand une place se libère, `rangFile` recalculé et diffusé)
+- [X] T037 [US2] Créer le tableau de bord `frontend/src/app/tableau-de-bord/` (table Material : nom, début de tâche, statut, fournisseur + modèle, durée calculée depuis `lanceLe`/`finiLe` ; mise en évidence des agents qui attendent l'utilisateur ; état vide avec lien « Lancer un agent »)
 
 **Checkpoint**: US1 et US2 fonctionnent ensemble
 

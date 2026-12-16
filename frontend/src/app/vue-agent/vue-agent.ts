@@ -4,9 +4,10 @@ import { Component, OnDestroy, computed, effect, inject, input, signal } from '@
 import { JsonPipe } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { LIBELLES_STATUT, estActif, type ElementConversation } from '@pilote/shared';
+import { estActif, type ElementConversation } from '@pilote/shared';
 import { AgentsStore } from '../services/agents.store';
 import { ecart, formaterDuree } from '../outils/duree';
+import { libelleStatut } from '../tableau-de-bord/tableau-de-bord';
 
 /** Au-delà, un résultat d'outil est replié (US1-AC3). */
 export const SEUIL_REPLI_CARACTERES = 600;
@@ -29,7 +30,7 @@ export class VueAgent implements OnDestroy {
 
   protected readonly ouvert = this.store.ouvert;
   protected readonly erreurChargement = this.store.erreurChargement;
-  protected readonly libelles = LIBELLES_STATUT;
+  protected readonly libelleStatut = libelleStatut;
   protected readonly deplies = signal(new Set<number>());
   /** Horloge de l'affichage, rafraîchie chaque seconde pour les durées. */
   protected readonly maintenant = signal(new Date());

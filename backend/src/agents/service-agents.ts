@@ -31,6 +31,7 @@ import type {
 } from '../moteur/moteur-agent.js';
 import { decider, messageRefus } from './decider.js';
 import type { Diffuseur } from './diffuseur.js';
+import { Ordonnanceur } from './ordonnanceur.js';
 
 export class ErreurMetier extends Error {
   constructor(
@@ -50,6 +51,8 @@ export interface DependancesService {
   fournisseurs: Partial<Record<Fournisseur, FournisseurModeles>>;
   env?: NodeJS.ProcessEnv;
   maintenant?: () => Date;
+  /** Nombre maximal d'agents locaux simultanément dans un tour (FR-033). Défaut 1. */
+  maxAgentsLocaux?: number;
 }
 
 /** État en mémoire d'un agent actif (non persisté). */
@@ -78,9 +81,11 @@ export function resumer(agent: Agent): AgentResume {
 export class ServiceAgents {
   private readonly actifs = new Map<string, EtatActif>();
   private readonly maintenant: () => Date;
+  private readonly ordonnanceur: Ordonnanceur;
 
   constructor(private readonly deps: DependancesService) {
     this.maintenant = deps.maintenant ?? (() => new Date());
+    this.ordonnanceur = new Ordonnanceur(deps.maxAgentsLocaux ?? 1);
   }
 
   private horodatage(): string {
@@ -90,7 +95,7 @@ export class ServiceAgents {
   // ---------------------------------------------------------------- Lectures
 
   lister(): AgentResume[] {
-    return this.deps.depots.agents.lister().map(resumer);
+    return this.deps.depots.agents.lister().map((a) => resumer(this.avecRang(a)));
   }
 
   detail(id: string): DetailAgent {
@@ -105,6 +110,12 @@ export class ServiceAgents {
   private trouver(id: string): Agent {
     const agent = this.deps.depots.agents.trouver(id);
     if (!agent) throw new ErreurMetier('introuvable', 'Agent introuvable.', 404);
+    return this.avecRang(agent);
+  }
+
+  /** Le rang dans la file n'est pas persisté : il est lu dans l'ordonnanceur. */
+  private avecRang(agent: Agent): Agent {
+    agent.rangFile = this.ordonnanceur.rang(agent.id);
     return agent;
   }
 
@@ -150,12 +161,12 @@ export class ServiceAgents {
       nomDefinition: definition.nom,
       parametres,
       tache,
-      statut: 'en_cours',
+      statut: 'en_file',
       rangFile: null,
       outilsAutorisesPourLaSuite: [],
       lanceLe: maintenant,
       finiLe: null,
-      debutTourLe: maintenant,
+      debutTourLe: null,
       derniereActiviteLe: maintenant,
       nbTours: 0,
       nbEtapes: 0,
@@ -174,14 +185,40 @@ export class ServiceAgents {
       termineDemande: false,
     };
     this.actifs.set(agent.id, etat);
-    etat.session = this.deps.moteur.demarrer({
-      parametres,
-      tache,
-      env: fournisseur.environnement(this.deps.env ?? process.env),
-      politique: this.politique(agent.id),
-      surEvenement: (e) => this.surEvenement(agent.id, e),
-    });
+    const demarrer = () => {
+      const a = this.trouver(agent.id);
+      if (a.statut !== 'en_file') return; // arrêté pendant l'attente
+      a.rangFile = null;
+      a.debutTourLe = this.horodatage();
+      this.changerStatut(a, 'en_cours');
+      etat.session = this.deps.moteur.demarrer({
+        parametres,
+        tache,
+        env: fournisseur.environnement(this.deps.env ?? process.env),
+        politique: this.politique(agent.id),
+        surEvenement: (e) => this.surEvenement(agent.id, e),
+      });
+    };
+    if (parametres.modele.fournisseur === 'ollama') {
+      const rang = this.ordonnanceur.demander(agent.id, demarrer);
+      if (rang !== null) this.deps.diffuseur.diffuser({ type: 'agent_mis_a_jour', agent: resumer(this.trouver(agent.id)) });
+    } else {
+      demarrer();
+    }
     return this.trouver(agent.id);
+  }
+
+  // ---------------------------------------------------------------- File d'attente (US2)
+
+  /** Rend la place d'un agent local (fin de tour, arrêt, erreur) et met à jour les rangs de la file. */
+  private libererPlace(agentId: string): void {
+    const avant = new Map(this.ordonnanceur.enFile().map((id) => [id, this.ordonnanceur.rang(id)]));
+    this.ordonnanceur.liberer(agentId);
+    for (const id of this.ordonnanceur.enFile()) {
+      if (avant.get(id) !== this.ordonnanceur.rang(id)) {
+        this.deps.diffuseur.diffuser({ type: 'agent_mis_a_jour', agent: resumer(this.trouver(id)) });
+      }
+    }
   }
 
   // ---------------------------------------------------------------- Politique d'outils
@@ -265,6 +302,7 @@ export class ServiceAgents {
         this.actifs.delete(agentId);
         if (agent.statut === 'attente_reponse' && etat.termineDemande) {
           this.changerStatut(agent, 'termine');
+          this.libererPlace(agentId);
         } else {
           this.passerEnErreur(agent, "L'agent s'est arrêté de façon inattendue.");
         }
@@ -296,6 +334,7 @@ export class ServiceAgents {
     a.coutUsd = agent.coutUsd;
     a.debutTourLe = null;
     this.changerStatut(a, 'attente_reponse');
+    this.libererPlace(agent.id);
   }
 
   private passerEnErreur(agent: Agent, message: string): void {
@@ -308,6 +347,7 @@ export class ServiceAgents {
     const etat = this.actifs.get(a.id);
     this.actifs.delete(a.id);
     void etat?.session?.arreter().catch(() => undefined);
+    this.libererPlace(a.id);
   }
 
   // ---------------------------------------------------------------- Outils internes

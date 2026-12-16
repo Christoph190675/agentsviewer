@@ -44,6 +44,7 @@ export async function construireApp(options: OptionsApp): Promise<Pilote> {
     moteur: options.moteur,
     fournisseurs,
     maintenant: options.maintenant,
+    maxAgentsLocaux: options.config.maxAgentsLocaux,
   });
 
   app.setErrorHandler((erreur, _req, rep) => {
