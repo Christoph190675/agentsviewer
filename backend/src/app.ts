@@ -83,3 +83,8 @@ export async function construireApp(options: OptionsApp): Promise<Pilote> {
 
   return { app, base, depots, diffuseur, service };
 }
+
+/** Ouvre le port sur 127.0.0.1 uniquement (FR-032) ; renvoie l'adresse effective. */
+export async function ecouter(app: FastifyInstance, config: Pick<Config, 'hote' | 'port'>): Promise<string> {
+  return app.listen({ host: config.hote, port: config.port });
+}

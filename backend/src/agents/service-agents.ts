@@ -34,6 +34,7 @@ import type {
 } from '../moteur/moteur-agent.js';
 import { decider, messageRefus } from './decider.js';
 import { validerAjustements } from '../definitions/validation.js';
+import { masquerSecrets } from '../fournisseurs/secrets.js';
 import type { Diffuseur } from './diffuseur.js';
 import { Ordonnanceur } from './ordonnanceur.js';
 
@@ -549,9 +550,10 @@ export class ServiceAgents {
     this.libererPlace(agent.id);
   }
 
-  private passerEnErreur(agent: Agent, message: string): void {
+  private passerEnErreur(agent: Agent, brut: string): void {
     const a = this.trouver(agent.id);
     if (!estActif(a.statut)) return;
+    const message = masquerSecrets(brut);
     this.ajouterElement(a.id, { type: 'erreur', message });
     const apres = this.trouver(a.id);
     apres.messageErreur = message;

@@ -194,3 +194,31 @@ Décisions techniques de la phase 0. Chaque section : **Décision**, **Justifica
   contient uniquement des types TypeScript et constantes (statuts, événements, corps de
   requêtes) importés par les deux côtés (constitution V).
 - **Alternatives** : générer les types depuis OpenAPI (outillage en plus, non nécessaire).
+- **Mesure T072 (2026-12-16)** — base de démonstration de 5 000 éléments
+  (`backend/scripts/base-volumineuse.ts`, dont 25 résultats de 3 000 lignes repliés), vue ouverte
+  dans le navigateur : rendu complet en 0,57 s (≈ 15 000 nœuds), défilement de bout en bout sans
+  image de plus de 7 ms, dépliage d'un résultat de 3 000 lignes en 76 ms. Le repli des longs
+  résultats suffit : pas de liste virtuelle (CDK) pour cette feature.
+
+## Vérification manuelle du quickstart (T074, 2026-12-16)
+
+Vrai Ollama (`qwen3-8b-16k`, CPU), dossier de travail copié depuis `../resumeur/exemples`,
+pilotage depuis l'interface.
+
+| # | Scénario | Résultat |
+|---|---|---|
+| 1 | Premier agent local | OK — Glob puis Read automatiques visibles au fil de l'eau, ≈ 1 à 2 min par étape ; premier tour de 9 min 17 s sans erreur de délai. |
+| 2 | Permission | OK — carte avec chemin et contenu ; refus → l'agent retente ; « Toujours autoriser » → l'écriture suivante passe sans demande. |
+| 3 | Hors du dossier | OK — `C:\Windows\win.ini` refusé automatiquement, sans demande. |
+| 4 | Conversation et fin | OK — réponse en cours de conversation puis « Terminer » : statut « terminé », durée figée. |
+| 5 | File d'attente | OK — second agent « en file d'attente (rang 1) », démarre seul quand le premier s'arrête. |
+| 6 | Arrêt et rechargement | OK — page rechargée en cours de tour : conversation complète ; arrêt confirmé : « arrêté ». |
+| 7 | Redémarrage | OK — serveur tué pendant un tour : agent « interrompu », autres intacts, onglet reconnecté seul ; suppression depuis la vue. |
+| 8 | Ollama injoignable | OK — seconde instance pointée vers un port sans Ollama : « erreur » avec « Ollama injoignable à … » immédiatement. |
+| 9 | Claude | Partiel — sans clé, modèles Claude indisponibles avec la raison. **Avec une clé : à faire par l'utilisateur.** |
+| 10 | Limite d'étapes | OK — limite 3 : tour arrêté après exactement 3 étapes, « limite atteinte », attente d'une réponse. |
+| 11 | Mesures | OK — écart enregistrement → réception navigateur de 5 à 12 ms (< 1 s) ; tour de 9 min 17 s complet. |
+| 12 | Accès local | Couvert par le test `acces-local.test.ts` (adresse réseau du poste refusée) ; pas d'essai depuis un autre appareil. |
+
+Observation : Qwen écrit parfois les chemins sous la forme `/C:/…` ; l'outil `Read` les rejette
+(« File does not exist ») et la politique les résout dans le dossier de travail, donc sans risque.

@@ -8,6 +8,7 @@ import { FileMessages } from './file-messages.js';
 import { TraducteurSdk } from './traduction-sdk.js';
 import { canUseToolPolitique, hooksPolitique } from './hooks.js';
 import { messageOllamaInjoignable } from '../fournisseurs/ollama.js';
+import { masquerSecrets } from '../fournisseurs/secrets.js';
 
 function messageUtilisateur(texte: string): SDKUserMessage {
   return { type: 'user', message: { role: 'user', content: texte }, parent_tool_use_id: null } as SDKUserMessage;
@@ -19,7 +20,7 @@ export function messageErreurLisible(e: unknown, baseUrl: string | undefined): s
   if (/ECONNREFUSED|fetch failed|Connection error|connect/i.test(texte) && baseUrl) {
     return messageOllamaInjoignable(baseUrl);
   }
-  return `L'agent s'est arrêté sur une erreur : ${texte.replace(/sk-ant-[\w-]+/g, '[clé masquée]')}`;
+  return `L'agent s'est arrêté sur une erreur : ${masquerSecrets(texte)}`;
 }
 
 export class MoteurSdk implements MoteurAgent {

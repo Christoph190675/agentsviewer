@@ -179,4 +179,13 @@ describe('US7 — Modèles', () => {
     expect(tout).not.toContain('sk-ant-cle-de-test');
     ws.fermer();
   });
+
+  it('une erreur du modèle qui contiendrait une clé est enregistrée clé masquée', async () => {
+    banc = await creerBanc({ avecClaude: true });
+    const agent = (await lancerSur('claude', 'claude-sonnet-5-5')).json() as Agent;
+    banc.moteur.derniere.erreur('401 invalid x-api-key sk-ant-cle-de-test');
+    const d = (await banc.app.inject({ method: 'GET', url: `/api/agents/${agent.id}` })).json() as DetailAgent;
+    expect(d.agent.messageErreur).toBe('401 invalid x-api-key [clé masquée]');
+    expect(JSON.stringify(d)).not.toContain('sk-ant-cle-de-test');
+  });
 });

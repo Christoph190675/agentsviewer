@@ -237,12 +237,12 @@ Workspace npm : `shared/src/`, `backend/src/`, `backend/tests/`, `frontend/src/a
 
 ## Phase 11: Polish & Cross-Cutting Concerns
 
-- [ ] T070 [P] Test d'intégration `backend/tests/integration/acces-local.test.ts` : le serveur écoute sur `127.0.0.1` uniquement (FR-032)
-- [ ] T071 [P] Test d'intégration `backend/tests/integration/multi-onglets.test.ts` : deux clients WS reçoivent les mêmes événements ; reconnexion et resynchronisation après coupure (cas limites)
-- [ ] T072 [P] Vérifier la fluidité de la vue avec 5 000 éléments et des résultats de plusieurs milliers de lignes (`frontend/src/app/vue-agent/`, liste virtuelle Material CDK si nécessaire)
-- [ ] T073 Vérifier qu'aucun secret n'apparaît dans les journaux, réponses et événements (revue de `backend/src/`), et que `.env` et `data/` sont ignorés
-- [ ] T074 Dérouler les 12 scénarios manuels de [quickstart.md](quickstart.md) avec Ollama (et Claude si une clé est disponible), dont les mesures SC-002 (délai d'affichage < 1 s) et SC-005 (tour de 10 min sans erreur) ; consigner les écarts
-- [ ] T075 Mettre à jour `CLAUDE.md` (commandes réelles, pièges rencontrés) et vérifier que chaque `USx-ACy` de [spec.md](spec.md) a au moins un test (`grep` des noms de tests)
+- [X] T070 [P] Test d'intégration `backend/tests/integration/acces-local.test.ts` : le serveur écoute sur `127.0.0.1` uniquement (FR-032)
+- [X] T071 [P] Test d'intégration `backend/tests/integration/multi-onglets.test.ts` : deux clients WS reçoivent les mêmes événements ; reconnexion et resynchronisation après coupure (cas limites)
+- [X] T072 [P] Vérifier la fluidité de la vue avec 5 000 éléments et des résultats de plusieurs milliers de lignes (`frontend/src/app/vue-agent/`, liste virtuelle Material CDK si nécessaire)
+- [X] T073 Vérifier qu'aucun secret n'apparaît dans les journaux, réponses et événements (revue de `backend/src/`), et que `.env` et `data/` sont ignorés
+- [X] T074 Dérouler les 12 scénarios manuels de [quickstart.md](quickstart.md) avec Ollama (et Claude si une clé est disponible), dont les mesures SC-002 (délai d'affichage < 1 s) et SC-005 (tour de 10 min sans erreur) ; consigner les écarts
+- [X] T075 Mettre à jour `CLAUDE.md` (commandes réelles, pièges rencontrés) et vérifier que chaque `USx-ACy` de [spec.md](spec.md) a au moins un test (`grep` des noms de tests)
 
 ---
 
