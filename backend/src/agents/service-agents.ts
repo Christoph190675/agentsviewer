@@ -33,6 +33,7 @@ import type {
   SessionMoteur,
 } from '../moteur/moteur-agent.js';
 import { decider, messageRefus } from './decider.js';
+import { validerAjustements } from '../definitions/validation.js';
 import type { Diffuseur } from './diffuseur.js';
 import { Ordonnanceur } from './ordonnanceur.js';
 
@@ -143,6 +144,10 @@ export class ServiceAgents {
     if (!definition) throw new ErreurMetier('introuvable', 'Définition introuvable.', 404);
 
     const a = demande.ajustements ?? {};
+    const champs = validerAjustements(a);
+    if (Object.keys(champs).length > 0) {
+      throw new ErreurMetier('validation', 'Les ajustements sont invalides.', 400, champs as Record<string, string>);
+    }
     const parametres: ParametresLancement = {
       promptSysteme: a.promptSysteme ?? definition.promptSysteme,
       outils: a.outils ?? definition.outils,

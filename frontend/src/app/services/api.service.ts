@@ -12,6 +12,7 @@ import type {
   DetailAgent,
   ErreurApi,
   LancementAgent,
+  OutilPropose,
 } from '@pilote/shared';
 
 /** Erreur renvoyée par le serveur, au format du contrat. */
@@ -80,5 +81,17 @@ export class ApiService {
 
   async arreterAgent(agentId: string): Promise<void> {
     await this.appel(firstValueFrom(this.http.post(`/api/agents/${encodeURIComponent(agentId)}/arreter`, null)));
+  }
+
+  listerOutils(): Promise<OutilPropose[]> {
+    return this.appel(firstValueFrom(this.http.get<OutilPropose[]>('/api/outils')));
+  }
+
+  modifierDefinition(id: string, saisie: DefinitionSaisie): Promise<Definition> {
+    return this.appel(firstValueFrom(this.http.put<Definition>(`/api/definitions/${encodeURIComponent(id)}`, saisie)));
+  }
+
+  async supprimerDefinition(id: string): Promise<void> {
+    await this.appel(firstValueFrom(this.http.delete(`/api/definitions/${encodeURIComponent(id)}`)));
   }
 }

@@ -14,6 +14,7 @@ import { AgentsStore } from './services/agents.store';
       <span class="titre">Pilote</span>
       <a mat-button routerLink="/" routerLinkActive="actif" [routerLinkActiveOptions]="{ exact: true }">Tableau de bord</a>
       <a mat-button routerLink="/lancer" routerLinkActive="actif">Lancer un agent</a>
+      <a mat-button routerLink="/definitions" routerLinkActive="actif">Définitions</a>
     </mat-toolbar>
     @if (evenements.connexionPerdue()) {
       <div class="bandeau" role="alert">Connexion au serveur perdue — nouvelle tentative en cours…</div>

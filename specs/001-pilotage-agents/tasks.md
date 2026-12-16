@@ -185,15 +185,15 @@ Workspace npm : `shared/src/`, `backend/src/`, `backend/tests/`, `frontend/src/a
 
 ### Tests for User Story 6 ⚠️
 
-- [ ] T054 [P] [US6] Tests d'intégration `backend/tests/integration/us6-definitions.test.ts` : `US6-AC1`, `US6-AC2` (nom vide ou > 80 caractères, dossier inexistant ou relatif, modèle absent, aucun outil, `Bash` automatique, `maxEtapesParTour` hors 1 à 200 → 400 avec `champs`), `US6-AC3` (agent déjà lancé inchangé), `US6-AC4` (`ajustements` appliqués, définition inchangée), `US6-AC5` (agents existants consultables), `US6-AC6` (nom en double, casse ignorée → 409 `nom_deja_utilise`)
-- [ ] T055 [P] [US6] Tests de composants `frontend/src/app/definitions/definitions.spec.ts` et `frontend/src/app/lancement/ajustements.spec.ts` : `US6-AC1`, `US6-AC2` (erreurs par champ), `US6-AC4`, `US6-AC5` (confirmation)
+- [X] T054 [P] [US6] Tests d'intégration `backend/tests/integration/us6-definitions.test.ts` : `US6-AC1`, `US6-AC2` (nom vide ou > 80 caractères, dossier inexistant ou relatif, modèle absent, aucun outil, `Bash` automatique, `maxEtapesParTour` hors 1 à 200 → 400 avec `champs`), `US6-AC3` (agent déjà lancé inchangé), `US6-AC4` (`ajustements` appliqués, définition inchangée), `US6-AC5` (agents existants consultables), `US6-AC6` (nom en double, casse ignorée → 409 `nom_deja_utilise`)
+- [X] T055 [P] [US6] Tests de composants `frontend/src/app/definitions/definitions.spec.ts` et `frontend/src/app/lancement/ajustements.spec.ts` : `US6-AC1`, `US6-AC2` (erreurs par champ), `US6-AC4`, `US6-AC5` (confirmation)
 
 ### Implementation for User Story 6
 
-- [ ] T056 [US6] Compléter `backend/src/routes/definitions.ts` : schémas de validation Fastify, `GET /:id`, `PUT /:id`, `DELETE /:id`, vérification d'existence du dossier, diffusion `definitions_modifiees`, et `GET /api/outils` (`Bash` : `automatiquePossible: false`)
-- [ ] T057 [US6] Gérer `ajustements` dans `POST /api/agents` (`backend/src/routes/agents.ts` et service) avec la même validation que les définitions
-- [ ] T058 [US6] Créer l'écran `frontend/src/app/definitions/` (liste, formulaire réactif : nom, prompt système, outils avec mode automatique/validation, dossier, modèle, nombre maximal d'étapes par tour ; suppression avec confirmation)
-- [ ] T059 [US6] Ajouter au lancement `frontend/src/app/lancement/` le formulaire pré-rempli et modifiable pour ce seul lancement
+- [X] T056 [US6] Compléter `backend/src/routes/definitions.ts` : schémas de validation Fastify, `GET /:id`, `PUT /:id`, `DELETE /:id`, vérification d'existence du dossier, diffusion `definitions_modifiees`, et `GET /api/outils` (`Bash` : `automatiquePossible: false`)
+- [X] T057 [US6] Gérer `ajustements` dans `POST /api/agents` (`backend/src/routes/agents.ts` et service) avec la même validation que les définitions
+- [X] T058 [US6] Créer l'écran `frontend/src/app/definitions/` (liste, formulaire réactif : nom, prompt système, outils avec mode automatique/validation, dossier, modèle, nombre maximal d'étapes par tour ; suppression avec confirmation)
+- [X] T059 [US6] Ajouter au lancement `frontend/src/app/lancement/` le formulaire pré-rempli et modifiable pour ce seul lancement
 
 ---
 

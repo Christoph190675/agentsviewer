@@ -33,7 +33,7 @@ describe('Lancement', () => {
       imports: [Lancement],
       providers: [
         provideRouter([]),
-        { provide: ApiService, useValue: { listerDefinitions: async () => [definition], lancerAgent } },
+        { provide: ApiService, useValue: { listerDefinitions: async () => [definition], listerOutils: async () => [], lancerAgent } },
       ],
     });
   });
