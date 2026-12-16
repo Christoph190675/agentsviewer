@@ -7,6 +7,7 @@ import type {
   Agent,
   AgentResume,
   Definition,
+  DecisionSaisie,
   DefinitionSaisie,
   DetailAgent,
   ErreurApi,
@@ -60,5 +61,12 @@ export class ApiService {
 
   creerDefinition(saisie: DefinitionSaisie): Promise<Definition> {
     return this.appel(firstValueFrom(this.http.post<Definition>('/api/definitions', saisie)));
+  }
+
+  /** Décision sur une demande de permission ; `ignoree` si une décision a déjà été prise (FR-021). */
+  async deciderPermission(agentId: string, demandeId: string, saisie: DecisionSaisie): Promise<{ ignoree: boolean }> {
+    const url = `/api/agents/${encodeURIComponent(agentId)}/permissions/${encodeURIComponent(demandeId)}`;
+    const r = await this.appel(firstValueFrom(this.http.post<{ ignoree?: boolean } | null>(url, saisie)));
+    return { ignoree: r?.ignoree === true };
   }
 }

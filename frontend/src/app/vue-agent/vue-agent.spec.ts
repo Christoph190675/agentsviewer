@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import type { ContenuElement, ElementConversation } from '@pilote/shared';
 import { AgentsStore, type AgentOuvert } from '../services/agents.store';
+import { ApiService } from '../services/api.service';
 import { agentComplet } from '../testing/fabriques';
 import { VueAgent } from './vue-agent';
 
@@ -32,6 +33,7 @@ describe('VueAgent', () => {
           provide: AgentsStore,
           useValue: { ouvert, erreurChargement: signal(null), ouvrir: vi.fn(async () => undefined), fermer: vi.fn() },
         },
+        { provide: ApiService, useValue: { deciderPermission: vi.fn(async () => ({ ignoree: false })) } },
       ],
     });
   });
@@ -88,5 +90,39 @@ describe('VueAgent', () => {
     expect(fin).toContain('0.0123 $');
     expect(fin).toContain("limite d'étapes atteinte");
     expect(texte(f)).not.toContain("L'agent travaille");
+  });
+
+  it('US3-AC1 : une demande en attente affiche la carte de permission', async () => {
+    const f = await afficher(
+      [el(1, { type: 'demande_permission', demandeId: 'd1', toolUseId: 'u1', outil: 'Write', parametres: { file_path: 'x.md' } })],
+      'attente_permission',
+    );
+    expect(f.nativeElement.querySelector('app-demande-permission')).not.toBeNull();
+    expect(texte(f)).toContain("en attente d'une permission");
+  });
+
+  it('US3-AC2 / FR-021 : la décision (prise ici ou dans un autre onglet) fait disparaître la carte', async () => {
+    const f = await afficher(
+      [el(1, { type: 'demande_permission', demandeId: 'd1', toolUseId: 'u1', outil: 'Write', parametres: {} })],
+      'attente_permission',
+    );
+    ouvert.update(
+      (o) =>
+        o && {
+          agent: { ...o.agent, statut: 'en_cours' },
+          elements: [...o.elements, el(2, { type: 'decision_permission', demandeId: 'd1', decision: 'refusee', motif: 'non', origine: 'utilisateur' })],
+        },
+    );
+    f.detectChanges();
+    expect(f.nativeElement.querySelector('app-demande-permission')).toBeNull();
+    expect(f.nativeElement.querySelector('.decision')?.textContent).toContain('Refusé');
+    expect(f.nativeElement.querySelector('.decision')?.textContent).toContain('motif : non');
+  });
+
+  it('US3-AC8 : un refus automatique hors du dossier est visible avec la raison', async () => {
+    const f = await afficher([
+      el(1, { type: 'refus_automatique', toolUseId: 'u1', outil: 'Read', raison: 'hors_dossier', chemin: 'C:/Windows/win.ini' }),
+    ]);
+    expect(f.nativeElement.querySelector('.refus')?.textContent).toContain('hors du dossier de travail');
   });
 });

@@ -8,6 +8,7 @@ import { estActif, type ElementConversation } from '@pilote/shared';
 import { AgentsStore } from '../services/agents.store';
 import { ecart, formaterDuree } from '../outils/duree';
 import { libelleStatut } from '../tableau-de-bord/tableau-de-bord';
+import { DemandePermissionCarte, type DemandeAffichee } from './demande-permission/demande-permission';
 
 /** Au-delà, un résultat d'outil est replié (US1-AC3). */
 export const SEUIL_REPLI_CARACTERES = 600;
@@ -19,7 +20,7 @@ export function estLong(texte: string): boolean {
 
 @Component({
   selector: 'app-vue-agent',
-  imports: [JsonPipe, MatButtonModule, MatProgressBarModule],
+  imports: [JsonPipe, MatButtonModule, MatProgressBarModule, DemandePermissionCarte],
   templateUrl: './vue-agent.html',
   styleUrl: './vue-agent.scss',
 })
@@ -43,6 +44,25 @@ export class VueAgent implements OnDestroy {
     return a !== null && estActif(a.statut);
   });
   protected readonly travaille = computed(() => this.agent()?.statut === 'en_cours');
+
+  /**
+   * Demande de permission encore sans décision (US3-AC1). Déduite de la conversation : elle
+   * disparaît dès qu'une « decision_permission » arrive, quel que soit l'onglet qui a décidé.
+   */
+  protected readonly demandeEnAttente = computed<DemandeAffichee | null>(() => {
+    if (this.agent()?.statut !== 'attente_permission') return null;
+    const decidees = new Set(
+      this.elements().flatMap((e) => (e.type === 'decision_permission' ? [e.demandeId] : [])),
+    );
+    const d = [...this.elements()].reverse().find((e) => e.type === 'demande_permission');
+    return d && d.type === 'demande_permission' && !decidees.has(d.demandeId) ? d : null;
+  });
+
+  protected readonly libellesDecision: Record<string, string> = {
+    autorisee_une_fois: 'Autorisé pour cette fois',
+    autorisee_pour_la_suite: 'Autorisé pour la suite de cet agent',
+    refusee: 'Refusé',
+  };
 
   /** Durée totale : depuis le lancement, figée à la fin (FR-017). */
   protected readonly dureeTotale = computed(() => {

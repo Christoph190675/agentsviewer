@@ -1,7 +1,7 @@
-// Routes des agents (contracts/rest-api.md). Version US1 : lancement et lectures.
+// Routes des agents (contracts/rest-api.md). Lancement, lectures, décisions de permission.
 
 import type { FastifyInstance } from 'fastify';
-import type { LancementAgent } from '@pilote/shared';
+import type { DecisionSaisie, LancementAgent } from '@pilote/shared';
 import type { ServiceAgents } from '../agents/service-agents.js';
 
 const schemaLancement = {
@@ -14,6 +14,15 @@ const schemaLancement = {
   },
 } as const;
 
+const schemaDecision = {
+  type: 'object',
+  required: ['decision'],
+  properties: {
+    decision: { enum: ['autoriser_une_fois', 'autoriser_pour_la_suite', 'refuser'] },
+    motif: { type: 'string', maxLength: 2000 },
+  },
+} as const;
+
 export function routesAgents(app: FastifyInstance, service: ServiceAgents): void {
   app.get('/api/agents', async () => service.lister());
 
@@ -22,4 +31,14 @@ export function routesAgents(app: FastifyInstance, service: ServiceAgents): void
   app.post<{ Body: LancementAgent }>('/api/agents', { schema: { body: schemaLancement } }, async (req, rep) => {
     return rep.code(201).send(service.lancer(req.body));
   });
+
+  // Décision sur une demande de permission (US3) ; 200 { ignoree: true } si déjà décidée (FR-021).
+  app.post<{ Params: { id: string; demandeId: string }; Body: DecisionSaisie }>(
+    '/api/agents/:id/permissions/:demandeId',
+    { schema: { body: schemaDecision } },
+    async (req, rep) => {
+      const r = service.deciderPermission(req.params.id, req.params.demandeId, req.body.decision, req.body.motif);
+      return r.ignoree ? rep.code(200).send({ ignoree: true }) : rep.code(202).send();
+    },
+  );
 }

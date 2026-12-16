@@ -11,7 +11,10 @@ import {
   type Agent,
   type AgentResume,
   type CodeErreur,
+  type ChoixDecision,
   type ContenuElement,
+  type DecisionPermission,
+  type DemandePermission,
   type DetailAgent,
   type Fournisseur,
   type LancementAgent,
@@ -62,7 +65,15 @@ interface EtatActif {
   limiteAtteinte: boolean;
   dernierCoutSession: number | null;
   termineDemande: boolean;
+  /** Demande de permission en attente de décision (au plus une, US3). */
+  attente: { demandeId: string; resoudre: (r: ReponsePermission) => void } | null;
 }
+
+const DECISIONS: Record<ChoixDecision, DecisionPermission> = {
+  autoriser_une_fois: 'autorisee_une_fois',
+  autoriser_pour_la_suite: 'autorisee_pour_la_suite',
+  refuser: 'refusee',
+};
 
 export function resumer(agent: Agent): AgentResume {
   return {
@@ -183,6 +194,7 @@ export class ServiceAgents {
       limiteAtteinte: false,
       dernierCoutSession: null,
       termineDemande: false,
+      attente: null,
     };
     this.actifs.set(agent.id, etat);
     const demarrer = () => {
@@ -244,12 +256,96 @@ export class ServiceAgents {
         }
         return d;
       },
-      // La validation par l'utilisateur arrive avec US3 ; d'ici là, un outil soumis à validation est refusé.
-      demander: async (): Promise<ReponsePermission> => ({
-        autorise: false,
-        message: "Cet outil demande une validation de l'utilisateur, qui n'est pas encore disponible.",
-      }),
+      demander: (appel, signal) => this.demanderPermission(agentId, appel, signal),
     };
+  }
+
+  // ---------------------------------------------------------------- Demandes de permission (US3)
+
+  /** Crée la demande et attend la décision, sans délai d'expiration (US3-AC5). */
+  private demanderPermission(agentId: string, appel: AppelOutil, signal: AbortSignal): Promise<ReponsePermission> {
+    const etat = this.actifs.get(agentId);
+    const agent = this.trouver(agentId);
+    if (!etat || !estActif(agent.statut)) {
+      return Promise.resolve({ autorise: false, message: "L'agent n'est plus actif." });
+    }
+    const demande: DemandePermission = {
+      id: randomUUID(),
+      agentId,
+      toolUseId: appel.toolUseId,
+      outil: appel.outil,
+      parametres: appel.parametres,
+      etat: 'en_attente',
+      motif: null,
+      creeeLe: this.horodatage(),
+      decideeLe: null,
+    };
+    this.deps.depots.demandes.creer(demande);
+    this.ajouterElement(agentId, {
+      type: 'demande_permission',
+      demandeId: demande.id,
+      toolUseId: appel.toolUseId,
+      outil: appel.outil,
+      parametres: appel.parametres,
+    });
+    this.changerStatut(this.trouver(agentId), 'attente_permission');
+    return new Promise<ReponsePermission>((resoudre) => {
+      etat.attente = { demandeId: demande.id, resoudre };
+      // Le SDK abandonne l'appel (arrêt, interruption) : la demande est refusée (FR-022).
+      signal.addEventListener('abort', () => this.trancher(agentId, demande, 'refusee', null, 'arret'), { once: true });
+    });
+  }
+
+  /** Décision de l'utilisateur sur une demande (route POST /api/agents/:id/permissions/:demandeId). */
+  deciderPermission(agentId: string, demandeId: string, choix: ChoixDecision, motif?: string): { ignoree: boolean } {
+    this.trouver(agentId);
+    const demande = this.deps.depots.demandes.trouver(demandeId);
+    if (!demande || demande.agentId !== agentId) throw new ErreurMetier('introuvable', 'Demande introuvable.', 404);
+    const texteMotif = motif?.trim() ? motif.trim() : null;
+    const decidee = this.trancher(agentId, demande, DECISIONS[choix], choix === 'refuser' ? texteMotif : null, 'utilisateur');
+    return { ignoree: !decidee };
+  }
+
+  /** Enregistre une décision unique (FR-021) et débloque l'agent. Renvoie false si déjà décidée. */
+  private trancher(
+    agentId: string,
+    demande: DemandePermission,
+    decision: DecisionPermission,
+    motif: string | null,
+    origine: 'utilisateur' | 'arret',
+  ): boolean {
+    if (!this.deps.depots.demandes.decider(demande.id, decision, motif, this.horodatage())) return false;
+    this.ajouterElement(agentId, {
+      type: 'decision_permission',
+      demandeId: demande.id,
+      decision,
+      ...(motif ? { motif } : {}),
+      origine,
+    });
+    const agent = this.trouver(agentId);
+    if (decision === 'autorisee_pour_la_suite' && !agent.outilsAutorisesPourLaSuite.includes(demande.outil)) {
+      agent.outilsAutorisesPourLaSuite = [...agent.outilsAutorisesPourLaSuite, demande.outil];
+      this.deps.depots.agents.enregistrer(agent);
+    }
+    if (agent.statut === 'attente_permission') this.changerStatut(agent, 'en_cours');
+    const etat = this.actifs.get(agentId);
+    const attente = etat?.attente;
+    if (etat && attente?.demandeId === demande.id) {
+      etat.attente = null;
+      attente.resoudre(
+        decision === 'refusee'
+          ? {
+              autorise: false,
+              message:
+                origine === 'arret'
+                  ? "La demande a été annulée : l'agent est arrêté."
+                  : `L'utilisateur a refusé l'utilisation de l'outil ${demande.outil}.` +
+                    (motif ? ` Motif : ${motif}` : ''),
+            }
+          : { autorise: true },
+      );
+    }
+    return true;
   }
 
   // ---------------------------------------------------------------- Événements du moteur

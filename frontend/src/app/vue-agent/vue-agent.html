@@ -54,6 +54,21 @@
               }
             </div>
           }
+          @case ('demande_permission') {
+            @if (demandeEnAttente()?.demandeId === e.demandeId) {
+              <app-demande-permission [agentId]="a.id" [demande]="e" />
+            } @else {
+              <div class="etiquette">Demande de permission : {{ e.outil }}</div>
+            }
+          }
+          @case ('decision_permission') {
+            <div class="decision" [class.refus]="e.decision === 'refusee'">
+              {{ libellesDecision[e.decision] }}{{ e.origine === 'arret' ? " (agent arrêté)" : '' }}
+              @if (e.motif) {
+                — motif : {{ e.motif }}
+              }
+            </div>
+          }
           @case ('refus_automatique') {
             <div class="refus">
               Refusé automatiquement : {{ e.outil }}
