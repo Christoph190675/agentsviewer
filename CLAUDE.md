@@ -1,0 +1,24 @@
+# Pilote
+
+Application web locale pour lancer, suivre et piloter des agents construits avec le Claude Agent SDK
+(modèle local via Ollama par défaut, Claude via l'API en option). Développée en Spec-Driven
+Development avec Spec Kit.
+
+## Règles
+
+- Lire `.specify/memory/constitution.md` et la spec active (`.specify/feature.json` → `specs/<feature>/`)
+  avant toute implémentation. Aucun code sans spec validée ; un changement de comportement amende
+  d'abord la spec.
+- Chaque critère d'acceptation a au moins un test nommé d'après lui : `it('US2-AC3 : ...')`.
+- Les tests automatisés n'appellent jamais un vrai modèle : ils utilisent un agent simulé.
+- Le serveur n'écoute que sur `localhost`. Aucun secret dans un fichier versionné (`.env` est ignoré).
+- Messages de commit : `ft(#<n°>) : <résumé>`.
+
+## Contexte machine
+
+- Pas de GPU : Ollama tourne sur le CPU, un tour d'agent prend de 1 à 4 minutes. Ne jamais supposer
+  un modèle rapide ni couper un agent sur délai.
+- Modèle local : `qwen3-8b-16k` (voir `../resumeur/Modelfile`), servi par Ollama sur
+  `http://localhost:11434` au format de l'API Anthropic (`ANTHROPIC_BASE_URL`,
+  `ANTHROPIC_AUTH_TOKEN=ollama`, `ANTHROPIC_API_KEY=""`).
+- Agent de référence : `../resumeur/src/resumeur.ts` (ne pas le modifier).

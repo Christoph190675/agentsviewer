@@ -1,0 +1,14 @@
+.env
+node_modules/
+dist/
+coverage/
+.angular/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Claude Code local settings
+.claude/settings.local.json
