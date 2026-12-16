@@ -1,0 +1,64 @@
+// Seul point d'appel HTTP du front (constitution V).
+
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+import type {
+  Agent,
+  AgentResume,
+  Definition,
+  DefinitionSaisie,
+  DetailAgent,
+  ErreurApi,
+  LancementAgent,
+} from '@pilote/shared';
+
+/** Erreur renvoyée par le serveur, au format du contrat. */
+export class ErreurServeur extends Error {
+  constructor(readonly erreur: ErreurApi, readonly statut: number) {
+    super(erreur.message);
+  }
+}
+
+@Injectable({ providedIn: 'root' })
+export class ApiService {
+  private readonly http = inject(HttpClient);
+
+  private async appel<T>(requete: Promise<T>): Promise<T> {
+    try {
+      return await requete;
+    } catch (e) {
+      if (e instanceof HttpErrorResponse) {
+        const corps = e.error as Partial<ErreurApi> | null;
+        if (corps && typeof corps.message === 'string' && typeof corps.code === 'string') {
+          throw new ErreurServeur(corps as ErreurApi, e.status);
+        }
+        throw new ErreurServeur(
+          { code: 'interne', message: e.status === 0 ? 'Serveur injoignable.' : `Erreur ${e.status}.` },
+          e.status,
+        );
+      }
+      throw e;
+    }
+  }
+
+  listerAgents(): Promise<AgentResume[]> {
+    return this.appel(firstValueFrom(this.http.get<AgentResume[]>('/api/agents')));
+  }
+
+  detailAgent(id: string): Promise<DetailAgent> {
+    return this.appel(firstValueFrom(this.http.get<DetailAgent>(`/api/agents/${encodeURIComponent(id)}`)));
+  }
+
+  lancerAgent(lancement: LancementAgent): Promise<Agent> {
+    return this.appel(firstValueFrom(this.http.post<Agent>('/api/agents', lancement)));
+  }
+
+  listerDefinitions(): Promise<Definition[]> {
+    return this.appel(firstValueFrom(this.http.get<Definition[]>('/api/definitions')));
+  }
+
+  creerDefinition(saisie: DefinitionSaisie): Promise<Definition> {
+    return this.appel(firstValueFrom(this.http.post<Definition>('/api/definitions', saisie)));
+  }
+}
