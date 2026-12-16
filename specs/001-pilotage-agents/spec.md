@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Validated (2026-12-16) — amended 2026-12-16 after analysis (vocabulaire, FR-002, FR-009, FR-012, FR-019a, US1-AC4, US1-AC6)
+**Status**: Validated (2026-12-16) — amended 2026-12-16 after analysis (vocabulaire, FR-002, FR-009, FR-012, FR-019a, US1-AC4, US1-AC6) ; amended 2026-12-16 after code review (cas limite « limite d'étapes », FR-009, FR-022a)
 
 **Input**: User description: "Application web locale qui pilote des agents construits avec le Claude
 Agent SDK : un tableau de bord listant les agents lancés avec leur statut (en cours, en attente
@@ -362,7 +362,9 @@ serveur, puis vérifier le tableau de bord et les conversations.
 - Le dossier de travail d'une définition a été supprimé entre l'enregistrement et le
   lancement : le lancement est refusé avec un message explicite, aucun agent n'est créé.
 - L'agent atteint, au cours d'un tour, le nombre maximal d'étapes de sa définition : le tour
-  s'arrête, la vue l'indique clairement, et l'agent passe « en attente d'une réponse »
+  s'arrête **après** la N-ième étape complète (les appels d'outils de cette étape s'exécutent,
+  sous la politique d'outils habituelle) et avant le début de l'étape suivante ; la vue
+  l'indique clairement, et l'agent passe « en attente d'une réponse »
   (l'utilisateur peut le relancer d'un message, qui ouvre un nouveau tour avec un compteur
   remis à zéro, ou le terminer).
 - Le modèle choisi n'existe plus dans Ollama (supprimé depuis l'enregistrement de la
@@ -417,7 +419,8 @@ serveur, puis vérifier le tableau de bord et les conversations.
   messages de l'utilisateur, les messages de l'agent, les appels d'outils (nom et paramètres),
   leurs résultats, les demandes de permission et les décisions prises.
 - **FR-009**: Pendant qu'un agent travaille, sa vue MUST indiquer qu'il est actif, la durée du
-  tour en cours et le temps écoulé depuis sa dernière activité (dernier élément de
+  tour en cours (comptée à partir du démarrage effectif du tour, sans le temps passé en file
+  d'attente) et le temps écoulé depuis sa dernière activité (dernier élément de
   conversation), sans jamais conclure à une erreur du seul fait de la durée.
 - **FR-010**: Le système MUST NOT interrompre un agent, ni une demande de permission, sur un délai
   d'expiration.
@@ -476,6 +479,10 @@ serveur, puis vérifier le tableau de bord et les conversations.
 
 **Conversation et arrêt**
 
+- **FR-022a**: Une demande de permission annulée sans décision de l'utilisateur est refusée et
+  la conversation en indique la cause : arrêt de l'agent (« arret ») ou fin du tour sur la
+  limite d'étapes (« interruption ») ; dans ce second cas l'agent n'est pas présenté comme
+  arrêté. Une demande annulée avant même d'être affichée est refusée immédiatement.
 - **FR-023**: L'utilisateur MUST pouvoir envoyer un message à un agent « en attente d'une
   réponse », ce qui démarre un nouveau tour dans la même conversation ; l'envoi MUST être
   impossible dans les autres statuts.

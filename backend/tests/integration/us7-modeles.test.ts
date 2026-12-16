@@ -152,6 +152,10 @@ describe('US7 — Modèles', () => {
       "Ollama injoignable à http://localhost:11434. Vérifiez qu'Ollama est démarré.",
     );
     expect(messageErreurLisible(new Error('401 invalid x-api-key sk-ant-abc123'), undefined)).not.toContain('sk-ant-abc123');
+    // Une erreur qui parle de connexion sans que l'adresse soit injoignable reste une erreur générique.
+    expect(messageErreurLisible(new Error('socket disconnected during inference'), 'http://localhost:11434')).toBe(
+      "L'agent s'est arrêté sur une erreur : socket disconnected during inference",
+    );
   });
 
   it('US7-AC5 : le fournisseur et le nom du modèle sont donnés au tableau de bord et à la vue', async () => {

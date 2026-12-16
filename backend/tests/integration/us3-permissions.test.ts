@@ -163,4 +163,32 @@ describe('US3 — Permissions', () => {
     const { demande } = await demanderWrite(agent.id);
     expect((await decider(agent.id, demande.id, 'peut-etre')).statusCode).toBe(400);
   });
+
+  it('FR-022a : une demande annulée par l’interruption du tour est refusée avec l’origine « interruption »', async () => {
+    const agent = await lancer();
+    const abandon = new AbortController();
+    const appel = banc.moteur.derniere.appelerOutil('Write', { file_path: join(banc.dossier, 'x.md'), content: 'x' }, 'écrit', abandon.signal);
+    const { demandeEnAttente } = await detail(agent.id);
+    abandon.abort();
+    expect(await appel).toEqual({ execute: false, message: 'La demande a été annulée : le tour a été interrompu.' });
+    const d = await detail(agent.id);
+    expect(d.agent.statut).toBe('en_cours');
+    expect(d.elements.find((e) => e.type === 'decision_permission')).toMatchObject({
+      demandeId: demandeEnAttente!.id,
+      decision: 'refusee',
+      origine: 'interruption',
+    });
+  });
+
+  it('FR-022a : un appel déjà annulé est refusé sans demande ni attente', async () => {
+    const agent = await lancer();
+    const abandon = new AbortController();
+    abandon.abort();
+    const issue = await banc.moteur.derniere.appelerOutil('Write', { file_path: join(banc.dossier, 'x.md'), content: 'x' }, 'écrit', abandon.signal);
+    expect(issue.execute).toBe(false);
+    const d = await detail(agent.id);
+    expect(d.agent.statut).toBe('en_cours');
+    expect(d.demandeEnAttente).toBeNull();
+    expect(d.elements.some((e) => e.type === 'demande_permission')).toBe(false);
+  });
 });

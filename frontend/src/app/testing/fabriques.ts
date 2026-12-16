@@ -10,6 +10,7 @@ export const resume = (id: string, statut: AgentResume['statut'] = 'en_cours'): 
   modele: { fournisseur: 'ollama', nom: 'qwen3-8b-16k' },
   lanceLe: '2026-12-16T10:00:00.000Z',
   finiLe: null,
+  debutTourLe: null,
   attendUtilisateur: false,
 });
 

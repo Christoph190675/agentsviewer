@@ -53,6 +53,7 @@ export class SessionSimulee implements SessionMoteur {
     outil: string,
     parametres: Record<string, unknown>,
     resultat = 'ok',
+    signal: AbortSignal = new AbortController().signal,
   ): Promise<{ execute: boolean; message?: string }> {
     const appel: AppelOutil = { toolUseId: `outil-${++this.compteurOutils}`, outil, parametres };
     this.emettre({ type: 'etape' });
@@ -62,7 +63,7 @@ export class SessionSimulee implements SessionMoteur {
     if (decision.type === 'autoriser') issue = { execute: true };
     else if (decision.type === 'refuser') issue = { execute: false, message: decision.message };
     else {
-      const r = await this.options.politique.demander(appel, new AbortController().signal);
+      const r = await this.options.politique.demander(appel, signal);
       issue = r.autorise ? { execute: true } : { execute: false, message: r.message };
     }
     this.emettre({

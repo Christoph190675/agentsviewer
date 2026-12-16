@@ -81,6 +81,19 @@ describe('VueAgent', () => {
     expect(f.nativeElement.querySelector('[role="alert"]')).toBeNull();
   });
 
+  it('FR-009 : la durée du tour part de son démarrage effectif, sans l’attente en file', async () => {
+    // Message envoyé à 10:00:00, tour démarré à 10:10:00 après 10 min en file d'attente.
+    ouvert.set({
+      agent: { ...agentComplet('a1'), debutTourLe: '2026-12-16T10:10:00.000Z' },
+      elements: [el(1, { type: 'message_utilisateur', texte: 't' }, '2026-12-16T10:00:00.000Z')],
+    });
+    const f = TestBed.createComponent(VueAgent);
+    f.componentRef.setInput('id', 'a1');
+    await f.whenStable();
+    f.detectChanges();
+    expect(texte(f)).toContain('tour en cours depuis 2 min 30 s');
+  });
+
   it('US1-AC6 : fin de tour avec étapes, durée, coût et limite atteinte', async () => {
     const f = await afficher(
       [el(1, { type: 'fin_tour', nbEtapes: 3, dureeMs: 95_000, coutUsd: 0.0123, limiteAtteinte: true })],

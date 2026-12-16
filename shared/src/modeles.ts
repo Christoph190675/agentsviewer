@@ -83,6 +83,8 @@ export interface AgentResume {
   modele: ChoixModele;
   lanceLe: string;
   finiLe: string | null;
+  /** Démarrage effectif du tour en cours (hors attente en file), null hors tour (FR-009). */
+  debutTourLe: string | null;
   attendUtilisateur: boolean;
 }
 
@@ -105,7 +107,8 @@ export type ContenuElement =
       demandeId: string;
       decision: DecisionPermission;
       motif?: string;
-      origine: 'utilisateur' | 'arret';
+      /** Qui a tranché : l'utilisateur, l'arrêt de l'agent, ou la fin du tour sur la limite (FR-022a). */
+      origine: 'utilisateur' | 'arret' | 'interruption';
     }
   | {
       type: 'refus_automatique';

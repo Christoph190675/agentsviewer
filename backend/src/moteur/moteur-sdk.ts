@@ -17,7 +17,7 @@ function messageUtilisateur(texte: string): SDKUserMessage {
 /** Message d'erreur lisible, sans secret (FR-018). */
 export function messageErreurLisible(e: unknown, baseUrl: string | undefined): string {
   const texte = e instanceof Error ? e.message : String(e);
-  if (/ECONNREFUSED|fetch failed|Connection error|connect/i.test(texte) && baseUrl) {
+  if (/ECONNREFUSED|ENOTFOUND|EHOSTUNREACH|fetch failed/i.test(texte) && baseUrl) {
     return messageOllamaInjoignable(baseUrl);
   }
   return `L'agent s'est arrêté sur une erreur : ${masquerSecrets(texte)}`;
@@ -62,7 +62,16 @@ export class MoteurSdk implements MoteurAgent {
           for (const e of traducteur.traduire(message as never)) surEvenement(e);
         }
       } catch (e) {
-        if (!arrete) surEvenement({ type: 'erreur', message: messageErreurLisible(e, env.ANTHROPIC_BASE_URL) });
+        if (arrete) return;
+        // Le fournisseur est revérifié : « injoignable » seulement s'il l'est vraiment.
+        let message: string;
+        if (verifierFournisseur) {
+          const indisponible = await verifierFournisseur().catch(() => null);
+          message = indisponible ?? messageErreurLisible(e, undefined);
+        } else {
+          message = messageErreurLisible(e, env.ANTHROPIC_BASE_URL);
+        }
+        if (!arrete) surEvenement({ type: 'erreur', message });
       } finally {
         surEvenement({ type: 'fin' });
       }

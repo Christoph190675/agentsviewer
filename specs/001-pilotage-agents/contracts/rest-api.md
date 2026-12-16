@@ -52,7 +52,7 @@ Aucune réponse ne contient de secret ni de pile d'appels.
 | POST | `/agents/:id/permissions/:demandeId` | `{ decision: 'autoriser_une_fois' \| 'autoriser_pour_la_suite' \| 'refuser', motif? }` | 202 ; 200 `{ ignoree: true }` si la demande est déjà décidée (FR-021) |
 | DELETE | `/agents/:id` | — | 204 ; seulement en statut définitif (US8-AC3), sinon 409 |
 
-`AgentResume = { id, nomDefinition, debutTache (120 caractères), statut, rangFile, modele: ChoixModele, lanceLe, finiLe, attendUtilisateur }`.
+`AgentResume = { id, nomDefinition, debutTache (120 caractères), statut, rangFile, modele: ChoixModele, lanceLe, finiLe, debutTourLe, attendUtilisateur }`.
 
 Les commandes répondent dès qu'elles sont prises en compte (202) ; leurs effets arrivent par le
 WebSocket ([evenements-ws.md](evenements-ws.md)). La confirmation (arrêt, suppression) est une

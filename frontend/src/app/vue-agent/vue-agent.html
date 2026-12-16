@@ -72,7 +72,7 @@
           }
           @case ('decision_permission') {
             <div class="decision" [class.refus]="e.decision === 'refusee'">
-              {{ libellesDecision[e.decision] }}{{ e.origine === 'arret' ? " (agent arrêté)" : '' }}
+              {{ libellesDecision[e.decision] }}{{ e.origine === 'arret' ? " (agent arrêté)" : e.origine === 'interruption' ? ' (tour interrompu)' : '' }}
               @if (e.motif) {
                 — motif : {{ e.motif }}
               }

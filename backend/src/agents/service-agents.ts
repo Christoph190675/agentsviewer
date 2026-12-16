@@ -89,6 +89,7 @@ export function resumer(agent: Agent): AgentResume {
     modele: agent.parametres.modele,
     lanceLe: agent.lanceLe,
     finiLe: agent.finiLe,
+    debutTourLe: agent.debutTourLe,
     attendUtilisateur: attendUtilisateur(agent.statut),
   };
 }
@@ -353,6 +354,10 @@ export class ServiceAgents {
   private politique(agentId: string): PolitiqueOutils {
     return {
       decider: (appel: AppelOutil): DecisionImmediate => {
+        // Étape au-delà de la limite : le tour est en cours d'interruption, aucun outil ne s'exécute.
+        if (this.actifs.get(agentId)?.limiteAtteinte) {
+          return { type: 'refuser', message: "La limite d'étapes du tour est atteinte : l'outil n'est pas exécuté." };
+        }
         const agent = this.trouver(agentId);
         const d = decider(appel, {
           outils: agent.parametres.outils,
@@ -384,6 +389,10 @@ export class ServiceAgents {
     if (!etat || !estActif(agent.statut)) {
       return Promise.resolve({ autorise: false, message: "L'agent n'est plus actif." });
     }
+    // Appel déjà abandonné par le SDK : refus immédiat, sans demande affichée (FR-022a).
+    if (signal.aborted) {
+      return Promise.resolve({ autorise: false, message: "La demande a été annulée : le tour a été interrompu." });
+    }
     const demande: DemandePermission = {
       id: randomUUID(),
       agentId,
@@ -406,8 +415,16 @@ export class ServiceAgents {
     this.changerStatut(this.trouver(agentId), 'attente_permission');
     return new Promise<ReponsePermission>((resoudre) => {
       etat.attente = { demandeId: demande.id, resoudre };
-      // Le SDK abandonne l'appel (arrêt, interruption) : la demande est refusée (FR-022).
-      signal.addEventListener('abort', () => this.trancher(agentId, demande, 'refusee', null, 'arret'), { once: true });
+      // Le SDK abandonne l'appel : la demande est refusée (FR-022a). L'arrêt la tranche lui-même
+      // avant d'abandonner la session ; un abandon venu d'ailleurs est une interruption du tour.
+      signal.addEventListener(
+        'abort',
+        () => {
+          const statut = this.deps.depots.agents.trouver(agentId)?.statut;
+          this.trancher(agentId, demande, 'refusee', null, statut && estActif(statut) ? 'interruption' : 'arret');
+        },
+        { once: true },
+      );
     });
   }
 
@@ -427,7 +444,7 @@ export class ServiceAgents {
     demande: DemandePermission,
     decision: DecisionPermission,
     motif: string | null,
-    origine: 'utilisateur' | 'arret',
+    origine: 'utilisateur' | 'arret' | 'interruption',
   ): boolean {
     if (!this.deps.depots.demandes.decider(demande.id, decision, motif, this.horodatage())) return false;
     this.ajouterElement(agentId, {
@@ -454,7 +471,9 @@ export class ServiceAgents {
               message:
                 origine === 'arret'
                   ? "La demande a été annulée : l'agent est arrêté."
-                  : `L'utilisateur a refusé l'utilisation de l'outil ${demande.outil}.` +
+                  : origine === 'interruption'
+                    ? 'La demande a été annulée : le tour a été interrompu.'
+                    : `L'utilisateur a refusé l'utilisation de l'outil ${demande.outil}.` +
                     (motif ? ` Motif : ${motif}` : ''),
             }
           : { autorise: true },
@@ -473,13 +492,17 @@ export class ServiceAgents {
 
     switch (e.type) {
       case 'etape':
+        // La limite est appliquée au début de l'étape N+1 : la N-ième étape, appels d'outils
+        // compris, va au bout ; l'étape suivante n'est ni comptée ni autorisée à agir.
+        if (etat.limiteAtteinte) return;
+        if (etat.etapesDuTour >= agent.parametres.maxEtapesParTour) {
+          etat.limiteAtteinte = true;
+          void etat.session?.interrompreTour().catch(() => undefined);
+          return;
+        }
         etat.etapesDuTour += 1;
         agent.nbEtapes += 1;
         this.deps.depots.agents.enregistrer(agent);
-        if (etat.etapesDuTour >= agent.parametres.maxEtapesParTour && !etat.limiteAtteinte) {
-          etat.limiteAtteinte = true;
-          void etat.session?.interrompreTour();
-        }
         return;
       case 'message_agent':
         if (e.texte.trim() !== '') this.ajouterElement(agentId, { type: 'message_agent', texte: e.texte });

@@ -85,7 +85,7 @@ en_file ───────────────► en_cours ◄───�
 | `appel_outil` | `{ toolUseId, outil, parametres }` |
 | `resultat_outil` | `{ toolUseId, texte, estErreur, tronque }` — texte stocké au plus 200 000 caractères |
 | `demande_permission` | `{ demandeId, toolUseId, outil, parametres }` |
-| `decision_permission` | `{ demandeId, decision: 'autorisee_une_fois' \| 'autorisee_pour_la_suite' \| 'refusee', motif?, origine: 'utilisateur' \| 'arret' }` |
+| `decision_permission` | `{ demandeId, decision: 'autorisee_une_fois' \| 'autorisee_pour_la_suite' \| 'refusee', motif?, origine: 'utilisateur' \| 'arret' \| 'interruption' }` |
 | `refus_automatique` | `{ toolUseId, outil, raison: 'outil_non_disponible' \| 'hors_dossier', chemin? }` (US3-AC4, US3-AC8) |
 | `fin_tour` | `{ nbEtapes, dureeMs, coutUsd?, limiteAtteinte }` — valeurs **du tour** (US1-AC6, FR-012) |
 | `erreur` | `{ message }` |

@@ -64,4 +64,11 @@ describe('AgentsStore', () => {
     expect(store.ouvert()).toBeNull();
     expect(store.erreurChargement()).toBe('Cet agent a été supprimé.');
   });
+
+  it('FR-009 : le début effectif du tour de l’agent ouvert suit les mises à jour', async () => {
+    store.appliquer({ type: 'instantane', agents: [resume('a1')] });
+    await store.ouvrir('a1');
+    store.appliquer({ type: 'agent_mis_a_jour', agent: { ...resume('a1'), debutTourLe: '2026-12-16T10:10:00.000Z' } });
+    expect(store.ouvert()?.agent.debutTourLe).toBe('2026-12-16T10:10:00.000Z');
+  });
 });

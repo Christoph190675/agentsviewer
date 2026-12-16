@@ -60,8 +60,9 @@ Scripts manuels (jamais en test, `backend/scripts/`) :
 - Un message du modèle arrive en plusieurs morceaux de même `message.id` (réflexion, puis texte
   ou outil) : une étape = un `message.id`.
 - `total_cost_usd` est cumulé sur la session ; Ollama renvoie aussi un coût, ignoré.
-- Un appel d'outil déjà émis peut encore s'exécuter après `interrupt()` : la limite d'étapes peut
-  être dépassée d'un appel, toujours soumis à la politique.
+- La limite d'étapes est appliquée au début de l'étape N+1 (pas à la N-ième, dont l'outil serait
+  annulé) : `interrupt()` est demandé et la politique refuse tout outil de cette étape, car un
+  appel déjà émis peut encore passer par le hook après `interrupt()`.
 - Le rang dans la file n'est pas persisté : il est lu dans l'`Ordonnanceur` (agents en file
   interrompus au redémarrage).
 - Front zoneless : les specs attendent `fixture.whenStable()` puis `detectChanges()` ; un

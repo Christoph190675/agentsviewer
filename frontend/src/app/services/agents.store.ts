@@ -67,7 +67,13 @@ export class AgentsStore {
         if (o && o.agent.id === e.agent.id) {
           this.ouvert.set({
             ...o,
-            agent: { ...o.agent, statut: e.agent.statut, finiLe: e.agent.finiLe, rangFile: e.agent.rangFile },
+            agent: {
+              ...o.agent,
+              statut: e.agent.statut,
+              finiLe: e.agent.finiLe,
+              rangFile: e.agent.rangFile,
+              debutTourLe: e.agent.debutTourLe,
+            },
           });
         }
         return;

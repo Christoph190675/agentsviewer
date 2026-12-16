@@ -1,6 +1,7 @@
 // US1 — Lancer un agent et suivre son travail en temps réel (T021).
 
 import { rmSync } from 'node:fs';
+import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Agent, DetailAgent, ErreurApi } from '@pilote/shared';
 import { connecterWs, creerBanc, type Banc } from '../support/banc.js';
@@ -131,18 +132,30 @@ describe('US1 — Lancer un agent et suivre son travail', () => {
     expect(fins.map((e) => ('coutUsd' in e ? e.coutUsd : undefined))).toEqual([0.02, expect.closeTo(0.03, 6)]);
   });
 
-  it('cas limite « limite d’étapes » : à la limite, le tour est interrompu et l’agent attend une réponse', async () => {
+  it('cas limite « limite d’étapes » : la N-ième étape va au bout, le tour est interrompu au début de la suivante', async () => {
     const agent = await lancer('t', 3);
     const s = banc.moteur.derniere;
     s.message('1');
     s.message('2');
+    // La 3e étape (la dernière permise) exécute son outil.
+    expect((await s.appelerOutil('Read', { file_path: join(banc.dossier, 'a.txt') })).execute).toBe(true);
     expect(s.interruptions).toBe(0);
-    s.message('3');
+    // La 4e étape commence : le tour est interrompu et son outil n'est pas exécuté.
+    const quatrieme = await s.appelerOutil('Read', { file_path: join(banc.dossier, 'b.txt') });
     expect(s.interruptions).toBe(1);
+    expect(quatrieme).toEqual({ execute: false, message: "La limite d'étapes du tour est atteinte : l'outil n'est pas exécuté." });
     s.finTour(null); // le résultat qui suit l'interruption
     const { agent: a, elements } = await detail(agent.id);
     expect(elements.at(-1)).toMatchObject({ type: 'fin_tour', nbEtapes: 3, limiteAtteinte: true });
     expect(a.statut).toBe('attente_reponse');
+    expect(a.nbEtapes).toBe(3);
+  });
+
+  it('cas limite « limite d’étapes » : avec une limite de 1, la première étape exécute son outil', async () => {
+    await lancer('t', 1);
+    const s = banc.moteur.derniere;
+    expect((await s.appelerOutil('Read', { file_path: join(banc.dossier, 'a.txt') })).execute).toBe(true);
+    expect(s.interruptions).toBe(0);
   });
 
   it('une erreur du moteur passe l’agent en « erreur » avec un message lisible, durée figée', async () => {

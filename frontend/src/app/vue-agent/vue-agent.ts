@@ -73,10 +73,10 @@ export class VueAgent implements OnDestroy {
     return a ? formaterDuree(ecart(a.lanceLe, a.finiLe ?? this.maintenant())) : '';
   });
 
-  /** Début du tour en cours : dernier message de l'utilisateur (FR-009). */
+  /** Durée du tour depuis son démarrage effectif, sans l'attente en file (FR-009). */
   protected readonly dureeTour = computed(() => {
-    const debut = [...this.elements()].reverse().find((e) => e.type === 'message_utilisateur');
-    return debut ? formaterDuree(ecart(debut.horodatage, this.maintenant())) : '';
+    const debut = this.agent()?.debutTourLe;
+    return debut ? formaterDuree(ecart(debut, this.maintenant())) : '';
   });
 
   /** Temps écoulé depuis la dernière activité (FR-009, US1-AC4). */
