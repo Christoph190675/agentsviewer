@@ -50,6 +50,29 @@ describe('TraducteurSdk', () => {
     expect(e).toEqual({ type: 'erreur', message: "L'agent s'est arrêté sur une erreur : API Error: Connection error." });
   });
 
+  it('enregistrement réel Ollama (T031) : étapes par tour, interruption puis nouveau tour, sans erreur', () => {
+    const messages = fixture('enregistrement-ollama') as { type: string; tour: number }[];
+    const t = new TraducteurSdk(false);
+    const parTour = new Map<number, EvenementMoteur[]>();
+    for (const m of messages) {
+      if (m.tour === 3 && m.type === 'assistant') t.interruptionDemandee = true; // comme le pilote à la limite
+      parTour.set(m.tour, [...(parTour.get(m.tour) ?? []), ...t.traduire(m)]);
+    }
+    const compter = (tour: number, type: EvenementMoteur['type']) =>
+      (parTour.get(tour) ?? []).filter((e) => e.type === type).length;
+    // Un message du modèle arrive en deux morceaux (réflexion, puis texte ou outil) : une seule étape.
+    expect([1, 2, 3, 4].map((n) => compter(n, 'etape'))).toEqual([4, 2, 1, 2]);
+    expect([1, 2, 3, 4].map((n) => compter(n, 'fin_tour'))).toEqual([1, 1, 1, 1]);
+    expect([1, 2, 3, 4].map((n) => compter(n, 'erreur'))).toEqual([0, 0, 0, 0]);
+    expect(parTour.get(1)?.filter((e) => e.type === 'appel_outil').map((e) => 'outil' in e && e.outil)).toEqual([
+      'Glob',
+      'Read',
+      'Write',
+    ]);
+    // Le coût rapporté pour Ollama est ignoré.
+    expect(parTour.get(1)?.at(-1)).toEqual({ type: 'fin_tour', coutSessionUsd: null });
+  });
+
   it('cas limite « limite d’étapes » : après interruption demandée, le résultat clôt le tour', () => {
     const t = new TraducteurSdk(false);
     t.interruptionDemandee = true;

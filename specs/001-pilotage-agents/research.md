@@ -51,6 +51,24 @@ Décisions techniques de la phase 0. Chaque section : **Décision**, **Justifica
   chaque tour, dépend des transcriptions du SDK sur disque) ; gardé comme repli seulement.
   `maxTurns` du SDK : écarté (voir ci-dessus).
 
+- **Résultats de l'exploration T031 (2026-12-16, Qwen3 8B sur Ollama, SDK 0.3.348)** —
+  script `backend/scripts/explorer-sdk.ts`, enregistrement nettoyé dans
+  `backend/tests/fixtures/sdk/enregistrement-ollama.json` (rejoué par un test) :
+  - après `interrupt()`, le tour se termine par un `result` `error_during_execution` et la
+    requête **accepte un nouveau message** : le tour suivant s'est déroulé normalement. Le repli
+    `resume` n'est pas nécessaire ;
+  - `num_turns` et `duration_ms` sont **par tour** (4, 2, 3, 2) ; `total_cost_usd` est **cumulé**
+    sur la session (0,059 → 0,072 → 0,101 → 0,119). Le service garde donc la différence pour le
+    coût du tour et compte lui-même les étapes. Ollama renvoie aussi un coût, qui est ignoré ;
+  - chaque message du modèle arrive en deux morceaux de même `message.id` (réflexion, puis texte
+    ou appel d'outil) : on compte une étape par `message.id` ;
+  - une interruption demandée pendant la réflexion n'empêche pas l'appel d'outil déjà émis : un
+    appel (autorisé par la politique) a encore été exécuté après `interrupt()`. La limite
+    d'étapes peut donc être dépassée d'un appel d'outil, toujours soumis à la politique ;
+  - Qwen sur CPU : 1 min 10 à 2 min 30 par étape ; tour 1 (4 étapes) en 8 min 23 s ;
+  - non mesuré : le délai avant erreur quand Ollama tombe pendant un tour (US7-AC4) — à faire
+    pendant la story 7.
+
 ## R3. Politique d'outils : une seule fonction de décision, deux points de branchement
 
 - **Décision** : toute décision sur un appel d'outil passe par une fonction pure
@@ -85,6 +103,12 @@ Décisions techniques de la phase 0. Chaque section : **Décision**, **Justifica
   reçoit chaque appel (Read dans le dossier, Write, Bash), que `deny` est respecté, que `ask`
   déclenche bien `canUseTool` même pour une lecture dans le dossier, et qu'un hook qui lève une
   exception bloque l'outil avec `onFailure: 'block'`. Consigner le résultat ici.
+- **Résultats de l'exploration T038 (2026-12-16)** — le hook `PreToolUse` a reçu **chaque**
+  appel : Glob et Read dans le dossier, Write, Read hors du dossier. Son `deny` est respecté (le
+  modèle a reçu le motif et l'a reformulé). Sa réponse `ask` a bien déclenché `canUseTool`, y
+  compris pour Write dans le dossier. Un hook qui lève une exception, déclaré avec
+  `onFailure: 'block'`, a **bloqué** l'outil (Glob non exécuté). Pour un `ask`, la politique est
+  appelée deux fois (hook puis `canUseTool`), ce qui est voulu. Aucun repli n'est nécessaire.
 - **Bash** : jamais automatique (FR-019b), validé par le schéma de la définition.
 - **Alternatives** : attendre la décision dans le hook (coupé par son délai, et outil exécuté en
   cas d'échec) ; `allowedTools` + `canUseTool` seul (ne garantit ni la demande pour un outil

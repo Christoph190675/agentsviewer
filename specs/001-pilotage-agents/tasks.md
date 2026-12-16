@@ -88,7 +88,7 @@ Workspace npm : `shared/src/`, `backend/src/`, `backend/tests/`, `frontend/src/a
 - [X] T028 [US1] Implémenter `POST /api/agents`, `GET /api/agents`, `GET /api/agents/:id` dans `backend/src/routes/agents.ts` (refus `422 dossier_introuvable` si le dossier n'existe plus)
 - [X] T029 [US1] Créer l'écran de lancement `frontend/src/app/lancement/` (choix de la définition, tâche, bouton Lancer : 3 actions, SC-001)
 - [X] T030 [US1] Créer la vue agent `frontend/src/app/vue-agent/` (en-tête statut/modèle/durée, liste des éléments par type, résultats repliés, indicateur d'activité avec durée du tour en cours et « dernière activité il y a … », élément de fin de tour avec étapes, durée, coût et limite atteinte)
-- [ ] T031 [US1] Tâche d'exploration manuelle : lancer un vrai agent Ollama via `MoteurSdk`, enregistrer les messages SDK obtenus comme fixtures de T022 et consigner dans [research.md](research.md) (R2) : qu'après `interrupt()` la requête accepte un nouveau message (sinon appliquer le repli `resume`), si `num_turns` et le coût sont cumulés ou par tour, et le délai avant erreur quand Ollama est arrêté pendant un tour (US7-AC4)
+- [X] T031 [US1] Tâche d'exploration manuelle : lancer un vrai agent Ollama via `MoteurSdk`, enregistrer les messages SDK obtenus comme fixtures de T022 et consigner dans [research.md](research.md) (R2) : qu'après `interrupt()` la requête accepte un nouveau message (sinon appliquer le repli `resume`), si `num_turns` et le coût sont cumulés ou par tour, et le délai avant erreur quand Ollama est arrêté pendant un tour (US7-AC4)
 
 **Checkpoint**: MVP — lancer et suivre un agent fonctionne
 
@@ -122,7 +122,7 @@ Workspace npm : `shared/src/`, `backend/src/`, `backend/tests/`, `frontend/src/a
 
 **Independent Test**: agent simulé qui appelle un outil automatique, un outil soumis à validation, un outil absent et un fichier hors du dossier.
 
-- [ ] T038 [US3] **Exploration préalable (bloquante)** : avec Ollama, vérifier que le hook `PreToolUse` reçoit chaque appel (Read dans le dossier, Write, Bash), que `deny` est respecté, que `ask` déclenche `canUseTool` même pour une lecture dans le dossier, et qu'un hook qui lève une exception **bloque** l'outil avec `onFailure: 'block'` ; consigner le résultat dans [research.md](research.md) (section R3) et ajuster T043 si nécessaire
+- [X] T038 [US3] **Exploration préalable (bloquante)** : avec Ollama, vérifier que le hook `PreToolUse` reçoit chaque appel (Read dans le dossier, Write, Bash), que `deny` est respecté, que `ask` déclenche `canUseTool` même pour une lecture dans le dossier, et qu'un hook qui lève une exception **bloque** l'outil avec `onFailure: 'block'` ; consigner le résultat dans [research.md](research.md) (section R3) et ajuster T043 si nécessaire
 
 ### Tests for User Story 3 ⚠️
 

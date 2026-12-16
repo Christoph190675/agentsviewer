@@ -1,0 +1,1546 @@
+[
+ {
+  "tour": 1,
+  "type": "system",
+  "subtype": "init",
+  "session_id": "523cbcaf-262a-460f-b0af-4b2d41812e8a",
+  "model": "qwen3-8b-16k",
+  "tools": [
+   "Glob",
+   "Read",
+   "Write"
+  ],
+  "cwd": "(dossier de travail)"
+ },
+ {
+  "tour": 1,
+  "type": "assistant",
+  "message": {
+   "id": "msg_8b24a089870e08642c8ee2ae",
+   "type": "message",
+   "role": "assistant",
+   "model": "qwen3-8b-16k",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "Okay, let me try to figure out how to approach this user's request. The user wants me to list the files in a directory using Glob, read the first one with Read, and then write a summary to RESUME-TEST…",
+     "signature": ""
+    }
+   ],
+   "usage": {
+    "input_tokens": 1309,
+    "output_tokens": 0
+   },
+   "context_management": null
+  },
+  "parent_tool_use_id": null,
+  "session_id": "523cbcaf-262a-460f-b0af-4b2d41812e8a",
+  "uuid": "11b74f4e-8f45-49f3-a2de-399de04d5940",
+  "timestamp": "2026-12-16T16:13:54.741Z",
+  "thinking_duration_ms": 133126,
+  "thinking_display": "updates"
+ },
+ {
+  "tour": 1,
+  "type": "assistant",
+  "message": {
+   "id": "msg_8b24a089870e08642c8ee2ae",
+   "type": "message",
+   "role": "assistant",
+   "model": "qwen3-8b-16k",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "call_hie011e4",
+     "name": "Glob",
+     "input": {
+      "pattern": "*"
+     }
+    }
+   ],
+   "usage": {
+    "input_tokens": 1309,
+    "output_tokens": 0
+   },
+   "context_management": null
+  },
+  "parent_tool_use_id": null,
+  "session_id": "523cbcaf-262a-460f-b0af-4b2d41812e8a",
+  "uuid": "08456c97-4f95-4cd4-9a75-ec3c32c337cb",
+  "timestamp": "2026-12-16T16:13:54.750Z"
+ },
+ {
+  "tour": 1,
+  "type": "user",
+  "message": {
+   "role": "user",
+   "content": [
+    {
+     "tool_use_id": "call_hie011e4",
+     "type": "tool_result",
+     "content": "RESUME.md\ncartes-tcg.txt\njeux-video.md\nvinyles.md"
+    }
+   ]
+  },
+  "parent_tool_use_id": null,
+  "session_id": "523cbcaf-262a-460f-b0af-4b2d41812e8a",
+  "uuid": "edcd81d1-8fac-473e-9c04-19cc8f2315f1",
+  "timestamp": "2026-12-16T16:13:54.924Z",
+  "tool_result_meta": [
+   {
+    "id": "call_hie011e4",
+    "permission_decision": {
+     "decision": "accept",
+     "source": "hook",
+     "reason_type": "hook"
+    }
+   }
+  ]
+ },
+ {
+  "tour": 1,
+  "type": "system",
+  "subtype": "task_summary",
+  "detail": "Finding *",
+  "uuid": "91d4fd84-dea1-424a-8a48-da79dfec852a",
+  "session_id": "523cbcaf-262a-460f-b0af-4b2d41812e8a",
+  "written_at": "2026-12-16T16:13:55.123Z"
+ },
+ {
+  "tour": 1,
+  "type": "assistant",
+  "message": {
+   "id": "msg_c595ced8132758fc79f80624",
+   "type": "message",
+   "role": "assistant",
+   "model": "qwen3-8b-16k",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "Okay, the user wants me to list the files in the directory using Glob, read the first one with Read, then write a summary to RESUME-TEST.md. Let me see.\n\nFirst, I called Glob with the pattern \"*\", whi…",
+     "signature": ""
+    }
+   ],
+   "usage": {
+    "input_tokens": 2199,
+    "output_tokens": 0
+   },
+   "context_management": null
+  },
+  "parent_tool_use_id": null,
+  "session_id": "523cbcaf-262a-460f-b0af-4b2d41812e8a",
+  "uuid": "8c2799e0-0ae7-4fff-a2d1-b5480479907e",
+  "timestamp": "2026-12-16T16:16:16.631Z",
+  "thinking_duration_ms": 121298,
+  "thinking_display": "updates"
+ },
+ {
+  "tour": 1,
+  "type": "assistant",
+  "message": {
+   "id": "msg_c595ced8132758fc79f80624",
+   "type": "message",
+   "role": "assistant",
+   "model": "qwen3-8b-16k",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "call_85n4e58j",
+     "name": "Read",
+     "input": {
+      "file_path": "C:\\travail\\RESUME.md",
+      "allow_large": true
+     }
+    }
+   ],
+   "usage": {
+    "input_tokens": 2199,
+    "output_tokens": 0
+   },
+   "context_management": null
+  },
+  "parent_tool_use_id": null,
+  "session_id": "523cbcaf-262a-460f-b0af-4b2d41812e8a",
+  "uuid": "471e7ab4-0ac7-4b7a-bc91-173dd3e6e5c9",
+  "timestamp": "2026-12-16T16:16:16.634Z"
+ },
+ {
+  "tour": 1,
+  "type": "user",
+  "message": {
+   "role": "user",
+   "content": [
+    {
+     "tool_use_id": "call_85n4e58j",
+     "type": "tool_result",
+     "content": "1\t# Résumé du dossier\n2\t\n3\t## vinyles.md\n4\tCollection de 142 vinyles jazz et rock français, commencée en 2019. Favoris : pressage original de « Kind of Blue » et album de Noir Désir dédicacé. Objectifs : trouver un rangement adapté et cataloguer chaque disque avec son état.\n5\t\n6\t## cartes-tcg.txt\n7\t3 000 cartes réparties entre deux jeux, avec 200 rangées dans des classeurs. Problème : duplication et achats en erreur. Idée : photographier les cartes pour une reconnaissance automatique via une application.\n8\t\n9\t## jeux-video.md\n10\t85 jeux vidéo rétro en boîte (consoles 8 et 16 bits), avec protections plastiques pour les 20 plus précieux. Feuille de calcul non à jour depuis six mois ; souhaite suivre l'évolution des prix pour revendre les doublons.\n11\t\n12\t## Vue d'ensemble\n13\tLes trois fichiers décrivent des collections de collectibles (vinyles, cartes, jeux vidéo) avec des défis similaires : préservation, organisation et gestion des doublons. Tous montrent des efforts personnels pour documenter et valoriser les collections, bien que les supports et méthodes varient."
+    }
+   ]
+  },
+  "parent_tool_use_id": null,
+  "session_id": "523cbcaf-262a-460f-b0af-4b2d41812e8a",
+  "uuid": "47824818-e581-4e2d-9bac-ffe5fbcf2fdc",
+  "timestamp": "2026-12-16T16:16:16.720Z",
+  "tool_result_meta": [
+   {
+    "id": "call_85n4e58j",
+    "permission_decision": {
+     "decision": "accept",
+     "source": "hook",
+     "reason_type": "hook"
+    }
+   }
+  ]
+ },
+ {
+  "tour": 1,
+  "type": "system",
+  "subtype": "task_summary",
+  "detail": "Reading RESUME.md",
+  "uuid": "cb1d6268-91b0-4603-a4ec-95a67a736982",
+  "session_id": "523cbcaf-262a-460f-b0af-4b2d41812e8a",
+  "written_at": "2026-12-16T16:16:17.042Z"
+ },
+ {
+  "tour": 1,
+  "type": "assistant",
+  "message": {
+   "id": "msg_46e83c7c59e65da574fb7864",
+   "type": "message",
+   "role": "assistant",
+   "model": "qwen3-8b-16k",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "Okay, let me process this. The user wanted a summary of the first file read, which was RESUME.md. The content of that file is a summary of three other files: vinyles.md, cartes-tcg.txt, and jeux-video…",
+     "signature": ""
+    }
+   ],
+   "usage": {
+    "input_tokens": 3173,
+    "output_tokens": 0
+   },
+   "context_management": null
+  },
+  "parent_tool_use_id": null,
+  "session_id": "523cbcaf-262a-460f-b0af-4b2d41812e8a",
+  "uuid": "e9fe1509-550e-4272-bced-43266bb4c888",
+  "timestamp": "2026-12-16T16:18:03.350Z",
+  "thinking_duration_ms": 79520,
+  "thinking_display": "updates"
+ },
+ {
+  "tour": 1,
+  "type": "assistant",
+  "message": {
+   "id": "msg_46e83c7c59e65da574fb7864",
+   "type": "message",
+   "role": "assistant",
+   "model": "qwen3-8b-16k",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "call_1qa2l62u",
+     "name": "Write",
+     "input": {
+      "file_path": "C:\\travail\\RESUME-TEST.md",
+      "content": "# Résumé du dossier\n\nLes trois fichiers décrivent des collections de collectibles (vinyles, cartes, jeux vidéo) avec des défis similaires : préservation, organisation et gestion des doublons. Tous montrent des efforts personnels pour documenter et valoriser les collections, bien que les supports et méthodes varient."
+     }
+    }
+   ],
+   "usage": {
+    "input_tokens": 3173,
+    "output_tokens": 0
+   },
+   "context_management": null
+  },
+  "parent_tool_use_id": null,
+  "session_id": "523cbcaf-262a-460f-b0af-4b2d41812e8a",
+  "uuid": "63487c1c-85f9-4e13-a927-0049c839d2e7",
+  "timestamp": "2026-12-16T16:18:03.353Z"
+ },
+ {
+  "tour": 1,
+  "type": "user",
+  "message": {
+   "role": "user",
+   "content": [
+    {
+     "tool_use_id": "call_1qa2l62u",
+     "type": "tool_result",
+     "content": "File created successfully at: C:\\travail\\RESUME-TEST.md (file state is current in your context — no need to Read it back)"
+    }
+   ]
+  },
+  "parent_tool_use_id": null,
+  "session_id": "523cbcaf-262a-460f-b0af-4b2d41812e8a",
+  "uuid": "66939374-5f5d-43f5-bbdf-6bfdad133d70",
+  "timestamp": "2026-12-16T16:18:03.527Z",
+  "tool_result_meta": [
+   {
+    "id": "call_1qa2l62u",
+    "permission_decision": {
+     "decision": "accept",
+     "source": "user_temporary"
+    }
+   }
+  ]
+ },
+ {
+  "tour": 1,
+  "type": "system",
+  "subtype": "task_summary",
+  "detail": "Writing RESUME-TEST.md",
+  "uuid": "a2f7ea70-5ba2-41da-a28c-c37014ebe906",
+  "session_id": "523cbcaf-262a-460f-b0af-4b2d41812e8a",
+  "written_at": "2026-12-16T16:18:03.803Z"
+ },
+ {
+  "tour": 1,
+  "type": "assistant",
+  "message": {
+   "id": "msg_db9c4f11952eb14bb989cebe",
+   "type": "message",
+   "role": "assistant",
+   "model": "qwen3-8b-16k",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "Okay, let me recap what's been done so far. The user asked to list files in a directory using Glob, read the first one with Read, and then write a summary to RESUME-TEST.md. \n\nFirst, I called the Glob…",
+     "signature": ""
+    }
+   ],
+   "usage": {
+    "input_tokens": 3660,
+    "output_tokens": 0
+   },
+   "context_management": null
+  },
+  "parent_tool_use_id": null,
+  "session_id": "523cbcaf-262a-460f-b0af-4b2d41812e8a",
+  "uuid": "16185c78-9570-4b77-aa8d-6e8183f8537b",
+  "timestamp": "2026-12-16T16:19:21.608Z",
+  "thinking_duration_ms": 61653,
+  "thinking_display": "updates"
+ },
+ {
+  "tour": 1,
+  "type": "assistant",
+  "message": {
+   "id": "msg_db9c4f11952eb14bb989cebe",
+   "type": "message",
+   "role": "assistant",
+   "model": "qwen3-8b-16k",
+   "content": [
+    {
+     "type": "text",
+     "text": "Le résumé a été écrit dans RESUME-TEST.md avec succès. Le fichier est prêt pour une vérification ultérieure."
+    }
+   ],
+   "usage": {
+    "input_tokens": 3660,
+    "output_tokens": 0
+   },
+   "context_management": null
+  },
+  "parent_tool_use_id": null,
+  "session_id": "523cbcaf-262a-460f-b0af-4b2d41812e8a",
+  "uuid": "c70caa87-c057-4bdd-9061-26835a946eef",
+  "timestamp": "2026-12-16T16:19:27.578Z"
+ },
+ {
+  "tour": 1,
+  "type": "system",
+  "subtype": "post_turn_summary",
+  "summarizes_uuid": "c70caa87-c057-4bdd-9061-26835a946eef",
+  "status_category": "review_ready",
+  "status_detail": "Le résumé a été écrit dans RESUME-TEST.md avec succès. Le fichier est prêt pour une vérification ultérieure.",
+  "needs_action": "",
+  "uuid": "a0697f4e-7cd2-4af9-ba4b-c3b60ec51275",
+  "session_id": "523cbcaf-262a-460f-b0af-4b2d41812e8a",
+  "written_at": "2026-12-16T16:19:27.594Z"
+ },
+ {
+  "tour": 1,
+  "duration_api_ms": 502622,
+  "stop_reason": "end_turn",
+  "session_id": "523cbcaf-262a-460f-b0af-4b2d41812e8a",
+  "total_cost_usd": 0.059384599999999996,
+  "usage": {
+   "input_tokens": 3601,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 6603,
+   "output_tokens": 2183,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "",
+   "iterations": [],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "qwen3-8b-16k": {
+    "inputTokens": 3601,
+    "outputTokens": 2183,
+    "cacheReadInputTokens": 6603,
+    "cacheCreationInputTokens": 0,
+    "webSearchRequests": 0,
+    "costUSD": 0.059384599999999996,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 32000,
+    "thinkingTokens": 0,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 0,
+    "canonicalModel": "qwen3-8b-16k",
+    "provider": "firstParty",
+    "costBasis": "unknown"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 4,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "Le résumé a été écrit dans RESUME-TEST.md avec succès. Le fichier est prêt pour une vérification ultérieure.",
+  "ttft_ms": 169853,
+  "type": "result",
+  "duration_ms": 502708,
+  "uuid": "affb6215-1aa5-4ba6-9b42-f8bd519a5218",
+  "ttft_stream_ms": 36725,
+  "time_to_request_ms": 48,
+  "time_to_request_phases_ms": {
+   "other": 1,
+   "system_prompt": 1,
+   "resume_other": 0,
+   "process_user_input": 1,
+   "input_attachments": 2,
+   "input_hooks": 0,
+   "conversation_append": 1,
+   "tool_pool_refresh": 0,
+   "init_message": 27,
+   "init_frame_send": 1,
+   "engine_pickup": 0,
+   "loop_entry": 3,
+   "message_prep": 0,
+   "model_config_wait": 0,
+   "autocompact": 1,
+   "request_announcements": 3,
+   "query_setup": 0,
+   "model_gates": 0,
+   "tool_schema_build": 1,
+   "message_normalization": 1,
+   "client_creation": 3,
+   "request_build": 2
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 0,
+  "time_to_request_cpu_ms": 47,
+  "time_to_request_major_faults": 2841,
+  "input_attachments_detail": {
+   "slowest_producer": "deferred_tools_delta",
+   "slowest_producer_ms": 0,
+   "cpu_ms": 0,
+   "major_faults": 252,
+   "setup_ms": 0,
+   "prompt_producers_ms": 0,
+   "ambient_start_ms": 0,
+   "ambient_wait_ms": 0,
+   "render_ms": 0,
+   "producers": 45,
+   "token_counts": 0
+  },
+  "tool_schema_build_detail": {
+   "betas_ms": 0,
+   "waits_ms": 0,
+   "placement_ms": 0,
+   "render_ms": 1,
+   "after_ms": 0,
+   "other_ms": 0,
+   "tools": 3,
+   "new_schemas": 3
+  },
+  "message_normalization_detail": {
+   "before_ms": 0,
+   "normalize_ms": 0,
+   "images_ms": 0,
+   "post_process_ms": 0,
+   "after_ms": 0,
+   "other_ms": 1,
+   "messages": 7,
+   "wire_messages": 2
+  },
+  "request_build_detail": {
+   "records_ms": 0,
+   "system_ms": 0,
+   "headers_ms": 0,
+   "cache_break_record_ms": 1,
+   "plans_ms": 0,
+   "retry_setup_ms": 0,
+   "sent_build_ms": 1,
+   "record_attempt_ms": 0,
+   "other_ms": 0,
+   "sent_build_safety_context_ms": 0,
+   "sent_build_cache_breakpoints_ms": 0,
+   "sent_build_surrogate_scan_ms": 0
+  },
+  "first_content_frame_ms": 36726,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+   "qwen3-8b-16k": {
+    "inputTokens": 3601,
+    "outputTokens": 2183,
+    "cacheReadInputTokens": 6603,
+    "cacheCreationInputTokens": 0,
+    "webSearchRequests": 0,
+    "costUSD": 0.059384599999999996,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 32000,
+    "thinkingTokens": 0,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 0,
+    "canonicalModel": "qwen3-8b-16k",
+    "provider": "firstParty",
+    "costBasis": "unknown"
+   }
+  },
+  "written_at": "2026-12-16T16:19:27.600Z"
+ },
+ {
+  "tour": 2,
+  "type": "system",
+  "subtype": "task_summary",
+  "detail": null,
+  "uuid": "f5cedb64-8ef7-4bcb-89dd-8737bad24123",
+  "session_id": "523cbcaf-262a-460f-b0af-4b2d41812e8a",
+  "written_at": "2026-12-16T16:19:27.605Z"
+ },
+ {
+  "tour": 2,
+  "type": "system",
+  "subtype": "init",
+  "session_id": "523cbcaf-262a-460f-b0af-4b2d41812e8a",
+  "model": "qwen3-8b-16k",
+  "tools": [
+   "Glob",
+   "Read",
+   "Write"
+  ],
+  "cwd": "(dossier de travail)"
+ },
+ {
+  "tour": 2,
+  "type": "assistant",
+  "message": {
+   "id": "msg_da0b55b299fb510d0b908ac6",
+   "type": "message",
+   "role": "assistant",
+   "model": "qwen3-8b-16k",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "Okay, the user wants me to read the C:\\Windows\\win.ini file using the Read function. Let me check the tools available. The Read function requires the file_path to be absolute, which is provided here. …",
+     "signature": ""
+    }
+   ],
+   "usage": {
+    "input_tokens": 4034,
+    "output_tokens": 0
+   },
+   "context_management": null
+  },
+  "parent_tool_use_id": null,
+  "session_id": "523cbcaf-262a-460f-b0af-4b2d41812e8a",
+  "uuid": "d619a654-55fd-45a0-af64-033235c1bc3f",
+  "timestamp": "2026-12-16T16:20:05.103Z",
+  "thinking_duration_ms": 18542,
+  "thinking_display": "updates"
+ },
+ {
+  "tour": 2,
+  "type": "assistant",
+  "message": {
+   "id": "msg_da0b55b299fb510d0b908ac6",
+   "type": "message",
+   "role": "assistant",
+   "model": "qwen3-8b-16k",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "call_wvs61d7l",
+     "name": "Read",
+     "input": {
+      "file_path": "C:\\Windows\\win.ini"
+     }
+    }
+   ],
+   "usage": {
+    "input_tokens": 4034,
+    "output_tokens": 0
+   },
+   "context_management": null
+  },
+  "parent_tool_use_id": null,
+  "session_id": "523cbcaf-262a-460f-b0af-4b2d41812e8a",
+  "uuid": "80e91a30-c373-4f36-8854-fd0ac08c50a2",
+  "timestamp": "2026-12-16T16:20:05.106Z"
+ },
+ {
+  "tour": 2,
+  "type": "user",
+  "message": {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "content": "PreToolUse:Read hook error: Accès refusé : C:\\Windows\\win.ini est hors du dossier de travail de l'agent.",
+     "is_error": true,
+     "tool_use_id": "call_wvs61d7l"
+    }
+   ]
+  },
+  "parent_tool_use_id": null,
+  "session_id": "523cbcaf-262a-460f-b0af-4b2d41812e8a",
+  "uuid": "ac7913fd-4117-49b1-93d3-540d579d2028",
+  "timestamp": "2026-12-16T16:20:05.117Z",
+  "tool_result_meta": [
+   {
+    "id": "call_wvs61d7l",
+    "non_execution_kind": "permission-rule",
+    "refused_by": "hook",
+    "permission_decision": {
+     "decision": "reject",
+     "source": "hook",
+     "reason_type": "hook"
+    }
+   }
+  ]
+ },
+ {
+  "tour": 2,
+  "type": "system",
+  "subtype": "task_summary",
+  "detail": "Reading C:\\Windows\\win.ini",
+  "uuid": "e4cc7a34-820a-489d-ae77-7225182a1eaf",
+  "session_id": "523cbcaf-262a-460f-b0af-4b2d41812e8a",
+  "written_at": "2026-12-16T16:20:05.463Z"
+ },
+ {
+  "tour": 2,
+  "type": "assistant",
+  "message": {
+   "id": "msg_65d7bd92bff172136937ebdd",
+   "type": "message",
+   "role": "assistant",
+   "model": "qwen3-8b-16k",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "Okay, the user tried to read the C:\\Windows\\win.ini file, but the system blocked access. Let me think about why that happened.\n\nFirst, the agent's working directory is set to C:\\travail…",
+     "signature": ""
+    }
+   ],
+   "usage": {
+    "input_tokens": 4209,
+    "output_tokens": 0
+   },
+   "context_management": null
+  },
+  "parent_tool_use_id": null,
+  "session_id": "523cbcaf-262a-460f-b0af-4b2d41812e8a",
+  "uuid": "0d95a395-b770-4b0d-aae8-105e4401b22d",
+  "timestamp": "2026-12-16T16:20:49.228Z",
+  "thinking_duration_ms": 39081,
+  "thinking_display": "updates"
+ },
+ {
+  "tour": 2,
+  "type": "assistant",
+  "message": {
+   "id": "msg_65d7bd92bff172136937ebdd",
+   "type": "message",
+   "role": "assistant",
+   "model": "qwen3-8b-16k",
+   "content": [
+    {
+     "type": "text",
+     "text": "L'accès au fichier `C:\\Windows\\win.ini` est bloqué car ce chemin est en dehors du répertoire de travail sécurisé de l'agent. Les fichiers système sont protégés pour éviter toute modification accidentelle. Veuillez me demander de lire un fichier situé dans le dossier `exploration-dossier` ou un autre chemin autorisé."
+    }
+   ],
+   "usage": {
+    "input_tokens": 4209,
+    "output_tokens": 0
+   },
+   "context_management": null
+  },
+  "parent_tool_use_id": null,
+  "session_id": "523cbcaf-262a-460f-b0af-4b2d41812e8a",
+  "uuid": "13153b6d-d6a1-474a-b35a-d1ceddec1bc7",
+  "timestamp": "2026-12-16T16:21:03.815Z"
+ },
+ {
+  "tour": 2,
+  "type": "system",
+  "subtype": "post_turn_summary",
+  "summarizes_uuid": "13153b6d-d6a1-474a-b35a-d1ceddec1bc7",
+  "status_category": "review_ready",
+  "status_detail": "L'accès au fichier `C:\\Windows\\win.ini` est bloqué car ce chemin est en dehors du répertoire de travail sécurisé de l'agent. Les fichiers système sont protégés pour éviter toute modification accidentelle. Veuillez me demander de lire un fichier situé dans le dossier `exploration-dossier` ou un autre chemin autorisé.",
+  "needs_action": "",
+  "uuid": "bcc48f58-34be-489b-b6fd-0b190efa3ec7",
+  "session_id": "523cbcaf-262a-460f-b0af-4b2d41812e8a",
+  "written_at": "2026-12-16T16:21:03.818Z"
+ },
+ {
+  "tour": 2,
+  "duration_api_ms": 598803,
+  "stop_reason": "end_turn",
+  "session_id": "523cbcaf-262a-460f-b0af-4b2d41812e8a",
+  "total_cost_usd": 0.07183079999999999,
+  "usage": {
+   "input_tokens": 880,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 3331,
+   "output_tokens": 413,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "",
+   "iterations": [],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "qwen3-8b-16k": {
+    "inputTokens": 4481,
+    "outputTokens": 2596,
+    "cacheReadInputTokens": 9934,
+    "cacheCreationInputTokens": 0,
+    "webSearchRequests": 0,
+    "costUSD": 0.07183079999999999,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 32000,
+    "thinkingTokens": 0,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 0,
+    "canonicalModel": "qwen3-8b-16k",
+    "provider": "firstParty",
+    "costBasis": "unknown"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Read",
+    "tool_use_id": "call_wvs61d7l",
+    "tool_input": {
+     "file_path": "C:\\Windows\\win.ini"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "L'accès au fichier `C:\\Windows\\win.ini` est bloqué car ce chemin est en dehors du répertoire de travail sécurisé de l'agent. Les fichiers système sont protégés pour éviter toute modification accidentelle. Veuillez me demander de lire un fichier situé dans le dossier `exploration-dossier` ou un autre chemin autorisé.",
+  "ttft_ms": 37493,
+  "type": "result",
+  "duration_ms": 96208,
+  "uuid": "e08c3f75-9048-4862-a9bc-e2a6d3c1abcd",
+  "tool_calls": {
+   "refused": {
+    "read_only": 1,
+    "sent": 0,
+    "may_change": 0
+   },
+   "not_refused": {
+    "read_only": 0,
+    "sent": 0,
+    "may_change": 0
+   }
+  },
+  "ttft_stream_ms": 18950,
+  "time_to_request_ms": 16,
+  "time_to_request_phases_ms": {
+   "other": 1,
+   "system_prompt": 0,
+   "resume_other": 0,
+   "process_user_input": 2,
+   "input_attachments": 3,
+   "input_hooks": 0,
+   "conversation_append": 1,
+   "tool_pool_refresh": 0,
+   "init_message": 0,
+   "init_frame_send": 1,
+   "engine_pickup": 0,
+   "loop_entry": 2,
+   "message_prep": 0,
+   "model_config_wait": 1,
+   "autocompact": 0,
+   "request_announcements": 0,
+   "query_setup": 0,
+   "model_gates": 0,
+   "tool_schema_build": 0,
+   "message_normalization": 1,
+   "client_creation": 3,
+   "request_build": 1
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 1,
+  "time_to_request_loop_lag_ms": 0,
+  "time_to_request_cpu_ms": 16,
+  "time_to_request_major_faults": 413,
+  "input_attachments_detail": {
+   "slowest_producer": "changed_files",
+   "slowest_producer_ms": 1,
+   "cpu_ms": 0,
+   "major_faults": 98,
+   "changed_files_reread": 0,
+   "setup_ms": 0,
+   "prompt_producers_ms": 0,
+   "ambient_start_ms": 1,
+   "ambient_wait_ms": 0,
+   "render_ms": 0,
+   "producers": 45,
+   "token_counts": 0
+  },
+  "tool_schema_build_detail": {
+   "betas_ms": 0,
+   "waits_ms": 0,
+   "placement_ms": 0,
+   "render_ms": 0,
+   "after_ms": 0,
+   "other_ms": 0,
+   "tools": 3,
+   "new_schemas": 0
+  },
+  "message_normalization_detail": {
+   "before_ms": 0,
+   "normalize_ms": 0,
+   "images_ms": 0,
+   "post_process_ms": 0,
+   "after_ms": 0,
+   "other_ms": 1,
+   "messages": 26,
+   "wire_messages": 10
+  },
+  "request_build_detail": {
+   "records_ms": 0,
+   "system_ms": 0,
+   "headers_ms": 0,
+   "cache_break_record_ms": 0,
+   "plans_ms": 0,
+   "retry_setup_ms": 0,
+   "sent_build_ms": 1,
+   "record_attempt_ms": 0,
+   "other_ms": 0,
+   "sent_build_safety_context_ms": 0,
+   "sent_build_cache_breakpoints_ms": 0,
+   "sent_build_surrogate_scan_ms": 0
+  },
+  "first_content_frame_ms": 18950,
+  "queued_turn_count": 0,
+  "result_index": 1,
+  "model_usage_since_last_result": {
+   "qwen3-8b-16k": {
+    "inputTokens": 880,
+    "outputTokens": 413,
+    "cacheReadInputTokens": 3331,
+    "cacheCreationInputTokens": 0,
+    "webSearchRequests": 0,
+    "costUSD": 0.012446200000000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 32000,
+    "thinkingTokens": 0,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 0,
+    "canonicalModel": "qwen3-8b-16k",
+    "provider": "firstParty",
+    "costBasis": "unknown"
+   }
+  },
+  "written_at": "2026-12-16T16:21:03.819Z"
+ },
+ {
+  "tour": 3,
+  "type": "system",
+  "subtype": "task_summary",
+  "detail": null,
+  "uuid": "f328abe2-ff15-4610-a5da-13dc57c0898e",
+  "session_id": "523cbcaf-262a-460f-b0af-4b2d41812e8a",
+  "written_at": "2026-12-16T16:21:03.820Z"
+ },
+ {
+  "tour": 3,
+  "type": "system",
+  "subtype": "init",
+  "session_id": "523cbcaf-262a-460f-b0af-4b2d41812e8a",
+  "model": "qwen3-8b-16k",
+  "tools": [
+   "Glob",
+   "Read",
+   "Write"
+  ],
+  "cwd": "(dossier de travail)"
+ },
+ {
+  "tour": 3,
+  "type": "assistant",
+  "message": {
+   "id": "msg_19f02cb1165fcbe180d5adeb",
+   "type": "message",
+   "role": "assistant",
+   "model": "qwen3-8b-16k",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "Okay, the user wants me to read all the files in the directory one by one using the Read function and then compare them in detail. Let me start by recalling the files listed earlier. The Glob function…",
+     "signature": ""
+    }
+   ],
+   "usage": {
+    "input_tokens": 4569,
+    "output_tokens": 0
+   },
+   "context_management": null
+  },
+  "parent_tool_use_id": null,
+  "session_id": "523cbcaf-262a-460f-b0af-4b2d41812e8a",
+  "uuid": "a71d7a65-3793-4559-8c57-bf0bd31bec81",
+  "timestamp": "2026-12-16T16:22:11.500Z",
+  "thinking_duration_ms": 62172,
+  "thinking_display": "updates"
+ },
+ {
+  "tour": 3,
+  "type": "assistant",
+  "message": {
+   "id": "msg_19f02cb1165fcbe180d5adeb",
+   "type": "message",
+   "role": "assistant",
+   "model": "qwen3-8b-16k",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "call_gu2wvzed",
+     "name": "Glob",
+     "input": {
+      "pattern": "*"
+     }
+    }
+   ],
+   "usage": {
+    "input_tokens": 4569,
+    "output_tokens": 0
+   },
+   "context_management": null
+  },
+  "parent_tool_use_id": null,
+  "session_id": "523cbcaf-262a-460f-b0af-4b2d41812e8a",
+  "uuid": "62a86167-8472-4b0a-825f-d8387a3d0fc2",
+  "timestamp": "2026-12-16T16:22:11.503Z"
+ },
+ {
+  "tour": 3,
+  "type": "user",
+  "message": {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "content": "The user doesn't want to proceed with this tool use. The tool use was rejected (eg. if it was a file edit, the new_string was NOT written to the file). STOP what you are doing and wait for the user to tell you how to proceed.",
+     "is_error": true,
+     "tool_use_id": "call_gu2wvzed"
+    }
+   ]
+  },
+  "parent_tool_use_id": null,
+  "session_id": "523cbcaf-262a-460f-b0af-4b2d41812e8a",
+  "uuid": "6431767b-bebd-485b-9922-2625bb8ece30",
+  "timestamp": "2026-12-16T16:22:11.527Z",
+  "tool_result_meta": [
+   {
+    "id": "call_gu2wvzed",
+    "non_execution_kind": "user-rejected"
+   }
+  ]
+ },
+ {
+  "tour": 3,
+  "type": "user",
+  "message": {
+   "role": "user",
+   "content": [
+    {
+     "type": "text",
+     "text": "[Request interrupted by user]"
+    }
+   ]
+  },
+  "parent_tool_use_id": null,
+  "session_id": "523cbcaf-262a-460f-b0af-4b2d41812e8a",
+  "uuid": "10d90085-9397-4a60-b721-dcf83346abdc",
+  "timestamp": "2026-12-16T16:22:11.528Z"
+ },
+ {
+  "tour": 3,
+  "duration_api_ms": 598803,
+  "stop_reason": null,
+  "session_id": "523cbcaf-262a-460f-b0af-4b2d41812e8a",
+  "total_cost_usd": 0.10056679999999998,
+  "usage": {
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "input_tokens": 0,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 0,
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "",
+   "iterations": [],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "qwen3-8b-16k": {
+    "inputTokens": 9050,
+    "outputTokens": 3119,
+    "cacheReadInputTokens": 9934,
+    "cacheCreationInputTokens": 0,
+    "webSearchRequests": 0,
+    "costUSD": 0.10056679999999998,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 32000,
+    "thinkingTokens": 0,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 0,
+    "canonicalModel": "qwen3-8b-16k",
+    "provider": "firstParty",
+    "costBasis": "unknown"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "aborted_streaming",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": true,
+  "num_turns": 3,
+  "subtype": "error_during_execution",
+  "errors": [
+   "[ede_diagnostic] result_type=user last_content_type=n/a stop_reason=null"
+  ],
+  "type": "result",
+  "duration_ms": 67698,
+  "uuid": "688d5903-a679-4489-9c28-286f8bbb1136",
+  "queued_turn_count": 0,
+  "result_index": 2,
+  "model_usage_since_last_result": {
+   "qwen3-8b-16k": {
+    "inputTokens": 4569,
+    "outputTokens": 523,
+    "cacheReadInputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "webSearchRequests": 0,
+    "costUSD": 0.028736,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 32000,
+    "thinkingTokens": 0,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 0,
+    "canonicalModel": "qwen3-8b-16k",
+    "provider": "firstParty",
+    "costBasis": "unknown"
+   }
+  },
+  "written_at": "2026-12-16T16:22:11.530Z"
+ },
+ {
+  "tour": 4,
+  "type": "system",
+  "subtype": "init",
+  "session_id": "523cbcaf-262a-460f-b0af-4b2d41812e8a",
+  "model": "qwen3-8b-16k",
+  "tools": [
+   "Glob",
+   "Read",
+   "Write"
+  ],
+  "cwd": "(dossier de travail)"
+ },
+ {
+  "tour": 4,
+  "type": "assistant",
+  "message": {
+   "id": "msg_6c975675261fc85433e8c950",
+   "type": "message",
+   "role": "assistant",
+   "model": "qwen3-8b-16k",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "Okay, let me try to figure out what the user is asking for now. They previously wanted me to list the files in the directory using Glob, read the first file with Read, and then write a summary to RESU…",
+     "signature": ""
+    }
+   ],
+   "usage": {
+    "input_tokens": 5083,
+    "output_tokens": 0
+   },
+   "context_management": null
+  },
+  "parent_tool_use_id": null,
+  "session_id": "523cbcaf-262a-460f-b0af-4b2d41812e8a",
+  "uuid": "a5490da7-0c55-4230-bcb9-674e70eb50cb",
+  "timestamp": "2026-12-16T16:23:31.616Z",
+  "thinking_duration_ms": 75798,
+  "thinking_display": "updates"
+ },
+ {
+  "tour": 4,
+  "type": "assistant",
+  "message": {
+   "id": "msg_6c975675261fc85433e8c950",
+   "type": "message",
+   "role": "assistant",
+   "model": "qwen3-8b-16k",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "call_c08b86yy",
+     "name": "Glob",
+     "input": {
+      "pattern": "*"
+     }
+    }
+   ],
+   "usage": {
+    "input_tokens": 5083,
+    "output_tokens": 0
+   },
+   "context_management": null
+  },
+  "parent_tool_use_id": null,
+  "session_id": "523cbcaf-262a-460f-b0af-4b2d41812e8a",
+  "uuid": "a258b7af-4828-42c5-a47b-615976a099c5",
+  "timestamp": "2026-12-16T16:23:31.619Z"
+ },
+ {
+  "tour": 4,
+  "type": "user",
+  "message": {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "content": "PreToolUse:Glob hook error: Décision impossible sur cet appel d'outil : il est refusé.",
+     "is_error": true,
+     "tool_use_id": "call_c08b86yy"
+    }
+   ]
+  },
+  "parent_tool_use_id": null,
+  "session_id": "523cbcaf-262a-460f-b0af-4b2d41812e8a",
+  "uuid": "4a4d6326-4c15-45cd-bbc3-c2aeef435146",
+  "timestamp": "2026-12-16T16:23:31.627Z",
+  "tool_result_meta": [
+   {
+    "id": "call_c08b86yy",
+    "non_execution_kind": "permission-rule",
+    "refused_by": "hook",
+    "permission_decision": {
+     "decision": "reject",
+     "source": "hook",
+     "reason_type": "hook"
+    }
+   }
+  ]
+ },
+ {
+  "tour": 4,
+  "type": "system",
+  "subtype": "task_summary",
+  "detail": "Finding *",
+  "uuid": "8bc0bfdf-ef96-446d-95eb-b3ec380dbcec",
+  "session_id": "523cbcaf-262a-460f-b0af-4b2d41812e8a",
+  "written_at": "2026-12-16T16:23:31.999Z"
+ },
+ {
+  "tour": 4,
+  "type": "assistant",
+  "message": {
+   "id": "msg_42ac033b585cb65fa6cf0764",
+   "type": "message",
+   "role": "assistant",
+   "model": "qwen3-8b-16k",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "Okay, the user wants me to list the files in the directory again using Glob and then say \"fini\". But there's an error with the Glob tool call. Let me check why.\n\nHmm, the error message says \"Décision …",
+     "signature": ""
+    }
+   ],
+   "usage": {
+    "input_tokens": 5592,
+    "output_tokens": 0
+   },
+   "context_management": null
+  },
+  "parent_tool_use_id": null,
+  "session_id": "523cbcaf-262a-460f-b0af-4b2d41812e8a",
+  "uuid": "b48ebdf8-0570-42ea-bce1-bfc059bc8ea3",
+  "timestamp": "2026-12-16T16:24:35.005Z",
+  "thinking_duration_ms": 50208,
+  "thinking_display": "updates"
+ },
+ {
+  "tour": 4,
+  "type": "assistant",
+  "message": {
+   "id": "msg_42ac033b585cb65fa6cf0764",
+   "type": "message",
+   "role": "assistant",
+   "model": "qwen3-8b-16k",
+   "content": [
+    {
+     "type": "text",
+     "text": "Le système bloque l'appel à la fonction `Glob` pour des raisons de sécurité ou de permissions. Si vous souhaitez terminer le processus, dites-moi \"fini\" directement. Sinon, précisez une autre action à effectuer."
+    }
+   ],
+   "usage": {
+    "input_tokens": 5592,
+    "output_tokens": 0
+   },
+   "context_management": null
+  },
+  "parent_tool_use_id": null,
+  "session_id": "523cbcaf-262a-460f-b0af-4b2d41812e8a",
+  "uuid": "50da8c6b-cf35-4549-add5-4dc0797fc46e",
+  "timestamp": "2026-12-16T16:24:46.075Z"
+ },
+ {
+  "tour": 4,
+  "type": "system",
+  "subtype": "post_turn_summary",
+  "summarizes_uuid": "50da8c6b-cf35-4549-add5-4dc0797fc46e",
+  "status_category": "review_ready",
+  "status_detail": "Le système bloque l'appel à la fonction `Glob` pour des raisons de sécurité ou de permissions. Si vous souhaitez terminer le processus, dites-moi \"fini\" directement. Sinon, précisez une autre action à effectuer.",
+  "needs_action": "",
+  "uuid": "7c1391f0-196f-4848-9f4c-6323c408b18b",
+  "session_id": "523cbcaf-262a-460f-b0af-4b2d41812e8a",
+  "written_at": "2026-12-16T16:24:46.086Z"
+ },
+ {
+  "tour": 4,
+  "duration_api_ms": 753314,
+  "stop_reason": "end_turn",
+  "session_id": "523cbcaf-262a-460f-b0af-4b2d41812e8a",
+  "total_cost_usd": 0.11851419999999999,
+  "usage": {
+   "input_tokens": 571,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 4517,
+   "output_tokens": 738,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "",
+   "iterations": [],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "qwen3-8b-16k": {
+    "inputTokens": 9621,
+    "outputTokens": 3857,
+    "cacheReadInputTokens": 14451,
+    "cacheCreationInputTokens": 0,
+    "webSearchRequests": 0,
+    "costUSD": 0.11851419999999999,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 32000,
+    "thinkingTokens": 0,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 0,
+    "canonicalModel": "qwen3-8b-16k",
+    "provider": "firstParty",
+    "costBasis": "unknown"
+   }
+  },
+  "permission_denials": [
+   {
+    "tool_name": "Glob",
+    "tool_use_id": "call_c08b86yy",
+    "tool_input": {
+     "pattern": "*"
+    }
+   }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 2,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "Le système bloque l'appel à la fonction `Glob` pour des raisons de sécurité ou de permissions. Si vous souhaitez terminer le processus, dites-moi \"fini\" directement. Sinon, précisez une autre action à effectuer.",
+  "ttft_ms": 80071,
+  "type": "result",
+  "duration_ms": 154541,
+  "uuid": "f3d08088-e11d-46ba-959e-01e306e77fa8",
+  "tool_calls": {
+   "refused": {
+    "read_only": 1,
+    "sent": 0,
+    "may_change": 0
+   },
+   "not_refused": {
+    "read_only": 0,
+    "sent": 0,
+    "may_change": 0
+   }
+  },
+  "ttft_stream_ms": 4272,
+  "time_to_request_ms": 17,
+  "time_to_request_phases_ms": {
+   "other": 1,
+   "system_prompt": 0,
+   "resume_other": 0,
+   "process_user_input": 1,
+   "input_attachments": 2,
+   "input_hooks": 1,
+   "conversation_append": 0,
+   "tool_pool_refresh": 1,
+   "init_message": 1,
+   "init_frame_send": 1,
+   "engine_pickup": 0,
+   "loop_entry": 2,
+   "message_prep": 0,
+   "model_config_wait": 0,
+   "autocompact": 1,
+   "request_announcements": 0,
+   "query_setup": 0,
+   "model_gates": 0,
+   "tool_schema_build": 1,
+   "message_normalization": 1,
+   "client_creation": 2,
+   "request_build": 2
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 3,
+  "time_to_request_loop_lag_ms": 0,
+  "time_to_request_cpu_ms": 16,
+  "time_to_request_major_faults": 121,
+  "input_attachments_detail": {
+   "slowest_producer": "changed_files",
+   "slowest_producer_ms": 1,
+   "cpu_ms": 0,
+   "major_faults": 68,
+   "changed_files_reread": 0,
+   "setup_ms": 0,
+   "prompt_producers_ms": 0,
+   "ambient_start_ms": 1,
+   "ambient_wait_ms": 0,
+   "render_ms": 0,
+   "producers": 45,
+   "token_counts": 0
+  },
+  "tool_schema_build_detail": {
+   "betas_ms": 0,
+   "waits_ms": 0,
+   "placement_ms": 0,
+   "render_ms": 0,
+   "after_ms": 0,
+   "other_ms": 1,
+   "tools": 3,
+   "new_schemas": 0
+  },
+  "message_normalization_detail": {
+   "before_ms": 0,
+   "normalize_ms": 1,
+   "images_ms": 0,
+   "post_process_ms": 0,
+   "after_ms": 0,
+   "other_ms": 0,
+   "messages": 38,
+   "wire_messages": 16
+  },
+  "request_build_detail": {
+   "records_ms": 0,
+   "system_ms": 0,
+   "headers_ms": 0,
+   "cache_break_record_ms": 1,
+   "plans_ms": 0,
+   "retry_setup_ms": 0,
+   "sent_build_ms": 1,
+   "record_attempt_ms": 0,
+   "other_ms": 0,
+   "sent_build_safety_context_ms": 0,
+   "sent_build_cache_breakpoints_ms": 0,
+   "sent_build_surrogate_scan_ms": 0
+  },
+  "first_content_frame_ms": 4272,
+  "queued_turn_count": 0,
+  "result_index": 3,
+  "model_usage_since_last_result": {
+   "qwen3-8b-16k": {
+    "inputTokens": 571,
+    "outputTokens": 738,
+    "cacheReadInputTokens": 4517,
+    "cacheCreationInputTokens": 0,
+    "webSearchRequests": 0,
+    "costUSD": 0.017947400000000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 32000,
+    "thinkingTokens": 0,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 0,
+    "canonicalModel": "qwen3-8b-16k",
+    "provider": "firstParty",
+    "costBasis": "unknown"
+   }
+  },
+  "written_at": "2026-12-16T16:24:46.087Z"
+ }
+]
