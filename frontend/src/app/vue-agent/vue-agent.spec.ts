@@ -125,4 +125,30 @@ describe('VueAgent', () => {
     ]);
     expect(f.nativeElement.querySelector('.refus')?.textContent).toContain('hors du dossier de travail');
   });
+
+  it('US5-AC1 : la conversation d’un agent arrêté reste consultable, avec l’outil interrompu', async () => {
+    const f = await afficher(
+      [
+        el(1, { type: 'message_utilisateur', texte: 'Résume' }),
+        el(2, { type: 'arret', outilEnCours: 'Read' }),
+      ],
+      'arrete',
+    );
+    expect(f.nativeElement.querySelector('.bulle.utilisateur')?.textContent).toContain('Résume');
+    expect(f.nativeElement.querySelector('.arret')?.textContent).toContain("L'outil Read était en cours d'exécution");
+  });
+
+  it('US5-AC3 : agent fini → ni « Arrêter » ni zone de saisie', async () => {
+    const f = await afficher([el(1, { type: 'message_utilisateur', texte: 't' })], 'termine');
+    const boutons = [...f.nativeElement.querySelectorAll('button')].map((b) => b.textContent?.trim());
+    expect(boutons).not.toContain('Arrêter');
+    expect(boutons).not.toContain('Envoyer');
+    expect(f.nativeElement.querySelector('textarea')).toBeNull();
+  });
+
+  it('US5-AC1 : un agent actif propose « Arrêter »', async () => {
+    const f = await afficher([el(1, { type: 'message_utilisateur', texte: 't' })], 'en_cours');
+    const boutons = [...f.nativeElement.querySelectorAll('button')].map((b) => b.textContent?.trim());
+    expect(boutons).toContain('Arrêter');
+  });
 });

@@ -46,6 +46,11 @@ export function routesAgents(app: FastifyInstance, service: ServiceAgents): void
     return rep.code(202).send();
   });
 
+  app.post<{ Params: { id: string } }>('/api/agents/:id/arreter', async (req, rep) => {
+    service.arreter(req.params.id);
+    return rep.code(202).send();
+  });
+
   // Décision sur une demande de permission (US3) ; 200 { ignoree: true } si déjà décidée (FR-021).
   app.post<{ Params: { id: string; demandeId: string }; Body: DecisionSaisie }>(
     '/api/agents/:id/permissions/:demandeId',

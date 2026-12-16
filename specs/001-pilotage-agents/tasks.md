@@ -167,13 +167,13 @@ Workspace npm : `shared/src/`, `backend/src/`, `backend/tests/`, `frontend/src/a
 
 ### Tests for User Story 5 ⚠️
 
-- [ ] T050 [P] [US5] Tests d'intégration `backend/tests/integration/us5-arret.test.ts` : `US5-AC1` (depuis `en_cours`, `en_file`, `attente_permission`, `attente_reponse` → `arrete`, `finiLe`, conversation conservée, place libérée), `US5-AC2` (demande refusée avec `origine: 'arret'`, outil non exécuté), `US5-AC3` (arrêt d'un agent définitif → 409), élément `arret` avec `outilEnCours` si un outil s'exécutait
-- [ ] T051 [P] [US5] Tests de composant `frontend/src/app/vue-agent/arret.spec.ts` : `US5-AC1` (dialogue de confirmation), `US5-AC3` (actions absentes en statut définitif)
+- [X] T050 [P] [US5] Tests d'intégration `backend/tests/integration/us5-arret.test.ts` : `US5-AC1` (depuis `en_cours`, `en_file`, `attente_permission`, `attente_reponse` → `arrete`, `finiLe`, conversation conservée, place libérée), `US5-AC2` (demande refusée avec `origine: 'arret'`, outil non exécuté), `US5-AC3` (arrêt d'un agent définitif → 409), élément `arret` avec `outilEnCours` si un outil s'exécutait
+- [X] T051 [P] [US5] Tests de composant `frontend/src/app/vue-agent/arret.spec.ts` : `US5-AC1` (dialogue de confirmation), `US5-AC3` (actions absentes en statut définitif)
 
 ### Implementation for User Story 5
 
-- [ ] T052 [US5] Implémenter `POST /api/agents/:id/arreter` dans `backend/src/routes/agents.ts` et le service (retrait de la file, refus de la demande en attente, `interrompre()`, statut `arrete`)
-- [ ] T053 [US5] Ajouter le bouton « Arrêter » et son dialogue de confirmation Material dans `frontend/src/app/vue-agent/`
+- [X] T052 [US5] Implémenter `POST /api/agents/:id/arreter` dans `backend/src/routes/agents.ts` et le service (retrait de la file, refus de la demande en attente, `interrompre()`, statut `arrete`)
+- [X] T053 [US5] Ajouter le bouton « Arrêter » et son dialogue de confirmation Material dans `frontend/src/app/vue-agent/`
 
 ---
 

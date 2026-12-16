@@ -77,4 +77,8 @@ export class ApiService {
   async terminerAgent(agentId: string): Promise<void> {
     await this.appel(firstValueFrom(this.http.post(`/api/agents/${encodeURIComponent(agentId)}/terminer`, null)));
   }
+
+  async arreterAgent(agentId: string): Promise<void> {
+    await this.appel(firstValueFrom(this.http.post(`/api/agents/${encodeURIComponent(agentId)}/arreter`, null)));
+  }
 }

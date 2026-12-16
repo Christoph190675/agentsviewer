@@ -1,5 +1,5 @@
 .entete h1 { margin-bottom: 4px; }
-.infos { display: flex; gap: 16px; color: var(--mat-sys-on-surface-variant); }
+.infos { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; color: var(--mat-sys-on-surface-variant); }
 .statut {
   padding: 2px 8px;
   border-radius: 12px;
@@ -23,3 +23,4 @@ pre { white-space: pre-wrap; word-break: break-word; margin: 4px 0; font-size: 1
 .fin-tour { font-size: 13px; color: var(--mat-sys-on-surface-variant); border-top: 1px dashed var(--mat-sys-outline-variant); padding-top: 6px; }
 .erreur { color: var(--mat-sys-error); }
 .decision { font-size: 13px; color: var(--mat-sys-on-surface-variant); }
+.arret { font-size: 13px; border-top: 1px dashed var(--mat-sys-outline-variant); padding-top: 6px; }

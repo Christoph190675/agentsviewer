@@ -67,6 +67,8 @@ interface EtatActif {
   termineDemande: boolean;
   /** Demande de permission en attente de décision (au plus une, US3). */
   attente: { demandeId: string; resoudre: (r: ReponsePermission) => void } | null;
+  /** Outils appelés dont le résultat n'est pas encore revenu (toolUseId → nom), pour l'arrêt. */
+  outilsEnCours: Map<string, string>;
 }
 
 const DECISIONS: Record<ChoixDecision, DecisionPermission> = {
@@ -195,6 +197,7 @@ export class ServiceAgents {
       dernierCoutSession: null,
       termineDemande: false,
       attente: null,
+      outilsEnCours: new Map(),
     };
     this.actifs.set(agent.id, etat);
     const demarrer = () => {
@@ -270,6 +273,26 @@ export class ServiceAgents {
       etat.termineDemande = true;
       etat.session?.terminer();
     }
+  }
+
+  // ---------------------------------------------------------------- Arrêt (US5)
+
+  /** Arrête un agent actif : il cesse tout travail au plus tôt (FR-025, FR-022). */
+  arreter(id: string): void {
+    const agent = this.trouver(id);
+    if (!estActif(agent.statut)) {
+      throw new ErreurMetier('transition_invalide', "L'agent est déjà fini : il n'y a rien à arrêter.", 409);
+    }
+    const etat = this.actifs.get(id);
+    const outilEnCours = etat ? [...etat.outilsEnCours.values()].at(-1) : undefined;
+    this.changerStatut(agent, 'arrete');
+    // La demande en attente est refusée : l'outil ne s'exécute pas (US5-AC2).
+    const demande = this.deps.depots.demandes.enAttente(id);
+    if (demande) this.trancher(id, demande, 'refusee', null, 'arret');
+    this.ajouterElement(id, { type: 'arret', ...(outilEnCours ? { outilEnCours } : {}) });
+    this.actifs.delete(id);
+    this.libererPlace(id);
+    void etat?.session?.arreter().catch(() => undefined);
   }
 
   // ---------------------------------------------------------------- File d'attente (US2)
@@ -422,6 +445,7 @@ export class ServiceAgents {
         if (e.texte.trim() !== '') this.ajouterElement(agentId, { type: 'message_agent', texte: e.texte });
         return;
       case 'appel_outil':
+        etat.outilsEnCours.set(e.toolUseId, e.outil);
         this.ajouterElement(agentId, {
           type: 'appel_outil',
           toolUseId: e.toolUseId,
@@ -430,6 +454,7 @@ export class ServiceAgents {
         });
         return;
       case 'resultat_outil': {
+        etat.outilsEnCours.delete(e.toolUseId);
         const tronque = e.texte.length > TAILLE_MAX_RESULTAT;
         this.ajouterElement(agentId, {
           type: 'resultat_outil',
